@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Q-Servicedata</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="robots" content="noindex">
+<script src="firebase.js?v=759523c5"></script>
+<script src="config.js?v=89d107ed"></script>
+<script src="backend.js?v=0787f56d"></script>
+<script src="display.js?v=338c0802"></script>
+<style>
+:root,.q-sw{color-scheme:light dark;--bg:light-dark(#f8fafc,#0b1220);--panel:light-dark(#ffffff,#141d2c);--panel2:light-dark(#f1f5f9,#1e293b);--ink:light-dark(#0f172a,#e8eef7);--mute:light-dark(#56657a,#a3b2c8);--line:light-dark(#e2e8f0,#2d3b52);--red:light-dark(#2563eb,#5b93ff);--redink:light-dark(#1d4ed8,#8db4ff);--black:light-dark(#0f172a,#070d18);--btn:#2563eb;--btnh:#1d4ed8;--bad:light-dark(#dc2626,#ff6b63);--ff:Inter,system-ui,sans-serif;--fh:"Inter Tight",Inter,sans-serif;--field:light-dark(#cbd5e1,#465672);--ok:light-dark(#15803d,#3ccf6a);
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#008a17,#0aac23);--s7:light-dark(#6a4ce2,#9887ef);--s8:light-dark(#ec4647,#eb6263)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--ff);overflow-x:clip}
+h1,h2,h3{font-family:var(--fh);font-weight:500;line-height:1.08;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.hide{display:none!important}
+:root[data-motion=off] *,:root[data-motion=off] *::before,:root[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media(max-width:600px){table{font-size:.875rem}}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<style>
+#login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+#login.leaving{animation:out .55s ease forwards}
+@keyframes out{to{opacity:0;transform:scale(1.03);filter:blur(6px)}}
+.hero{background:var(--black);color:#fff;padding:clamp(24px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between;gap:32px;position:relative;overflow:hidden}
+.brand{display:flex;align-items:center;gap:10px;font:600 1.25rem var(--fh)}
+.mark{width:30px;height:30px;border-radius:7px;background:var(--red);display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px}
+.mark i{display:block;width:4px;background:#fff;margin:0 1.5px;border-radius:2px}
+.hero h1{font-size:clamp(2.125rem,4.6vw,3.25rem);max-width:12ch}
+.hero p{color:#b9c1c9;max-width:44ch;margin:14px 0 0}
+.readout{display:flex;align-items:flex-end;gap:clamp(6px,1.2vw,14px);height:clamp(170px,30vh,300px);border-bottom:1px solid #3a4148;position:relative}
+.readout b{flex:1;background:#d5dbe0;border-radius:4px 4px 0 0;transform-origin:bottom;animation:grow 1.4s cubic-bezier(.2,.9,.2,1) both}
+.readout b.hot{background:var(--red)}
+@keyframes grow{from{transform:scaleY(0)}}
+.readout svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.readout path{fill:none;stroke:#fff;stroke-width:3;stroke-dasharray:1200;stroke-dashoffset:1200;animation:draw 2.4s .6s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.big{font:700 clamp(2.5rem,6vw,4.5rem)/1 var(--fh);color:#fff}
+.big small{display:block;font:500 .875rem var(--ff);color:#b9c1c9;margin-top:6px}
+.authside{display:grid;place-items:center;padding:clamp(20px,4vw,56px)}
+.card{width:min(420px,100%);background:var(--panel);border-radius:14px;padding:32px;box-shadow:0 30px 60px -30px #0006;animation:rise .8s .15s cubic-bezier(.2,.9,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}}
+.card h2{font-size:2rem}
+.card .sub{color:var(--mute);margin:6px 0 22px}
+label{display:block;font-size:.875rem;font-weight:500;margin:14px 0 6px}
+.in{width:100%;height:46px;border:1.5px solid var(--line);background:var(--panel);border-radius:8px;padding:0 14px;font-size:1rem;transition:border-color .2s,box-shadow .2s}
+.in:focus{border-color:var(--ink);box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 18%,transparent);outline:0}
+.btn{height:46px;border-radius:8px;border:0;padding:0 18px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:10px;position:relative;overflow:hidden;transition:transform .15s,background .2s}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--btn);color:#fff;width:100%;margin-top:20px}
+.btn.pri:hover{background:var(--btnh)}
+.btn.ghost{background:var(--panel);border:1.5px solid var(--line);width:100%}
+.btn.ghost:hover{border-color:var(--ink)}
+.btn .rip,.q-btn .rip{position:absolute;border-radius:50%;background:#fff8;transform:scale(0);animation:rip .6s linear;pointer-events:none}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+.or{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:.875rem;margin:18px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.err{color:var(--redink);font-size:.875rem;min-height:22px;margin-top:10px}
+.swap{font-size:.875rem;color:var(--mute);text-align:center;margin-top:18px}
+.link{background:none;border:0;color:var(--redink);font-weight:600;padding:4px}
+.note{font-size:.875rem;color:var(--mute);margin-top:14px;text-align:center}
+.g{width:20px;height:20px;border-radius:50%;background:conic-gradient(#ea4335 0 25%,#fbbc05 0 50%,#34a853 0 75%,#4285f4 0);display:grid;place-items:center;font:700 .75rem var(--ff);color:#fff}
+@media(max-width:860px){#login{grid-template-columns:1fr}.hero{min-height:auto}.readout{height:150px}}
+</style>
+<section id="login">
+  <div class="hero">
+    <div class="brand"><span class="mark"><i style="height:9px"></i><i style="height:16px"></i><i style="height:12px"></i></span>Q-Servicedata</div>
+    <div>
+      <h1>Every service project in one place.</h1>
+      <p>Look up a project to see its machines, warranty and documents, or add a new one. Each customer has its own page with contacts and general documents.</p>
+    </div>
+    <div>
+      <div class="readout" id="heroBars" aria-hidden="true"></div>
+    </div>
+  </div>
+  <div class="authside">
+    <div class="card" id="authCard" aria-live="polite"><h2>Checking your account</h2><p class="sub">One moment, please.</p><div class="wait" aria-hidden="true"><i></i><i></i><i></i></div></div>
+    <footer class="lfoot" id="loginFoot">© 2026 Q-Servicedata · Questions or issues? Contact the admin: <a id="adminMail" href="mailto:quanle1982@gmail.com">quanle1982@gmail.com</a></footer>
+  </div>
+</section>
+<style>
+.authside{flex-direction:column;gap:18px}
+.authside{display:flex;align-items:center;justify-content:center}
+.lfoot{font-size:.875rem;color:var(--mute);text-align:center;max-width:420px;line-height:1.6;animation:rise .8s .4s cubic-bezier(.2,.9,.2,1) both}
+.lfoot a{color:var(--redink);font-weight:600;text-decoration:none;border-bottom:1.5px solid currentColor;overflow-wrap:anywhere}
+.lfoot a:hover{color:var(--ink)}
+</style>
+
+<style>@keyframes fade{from{opacity:0}}.wait{display:flex;gap:10px;padding:6px 0}.wait i{width:14px;height:14px;border-radius:50%;background:var(--red);animation:wait 1.2s ease-in-out infinite}.wait i:nth-child(2){animation-delay:.15s}.wait i:nth-child(3){animation-delay:.3s}@keyframes wait{40%{transform:translateY(-10px)}80%{transform:none}}.nbad{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--btn);color:#fff;font-size:.875rem}</style>
+<!-- ============ APP ============ -->
+<style>
+#app{min-height:100vh;display:flex;flex-direction:column}
+.top{background:var(--black);color:#fff;display:flex;align-items:center;gap:16px;padding:10px clamp(12px,2vw,24px);position:sticky;top:0;z-index:20;flex-wrap:wrap}
+.top .file{color:#b9c1c9;font-size:.875rem;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who{display:flex;align-items:center;gap:10px;font-size:.875rem}
+.av{width:34px;height:34px;border-radius:50%;background:var(--btn);display:grid;place-items:center;font-weight:600}
+.top .btn{height:40px;background:color-mix(in srgb,#fff 14%,var(--black));color:#fff;font-size:.875rem}
+.top .btn:hover{background:color-mix(in srgb,#fff 24%,var(--black))}
+.top{animation:topin .7s cubic-bezier(.16,1,.3,1) both}
+@keyframes topin{from{transform:translateY(-100%);opacity:0}}
+</style>
+<div id="app" class="hide">
+<aside id="q-side" aria-label="Menu"><div class="sm-in">
+    <div class="sm-top"><div class="brand"><span class="mark"><i style="height:9px"></i><i style="height:16px"></i><i style="height:12px"></i></span><span class="lb">Q-Servicedata</span></div><button type="button" class="sm-tg" data-menu aria-expanded="true" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.500 6-6 6 6 6"/></svg></button></div>
+    <div class="sm-find"><button type="button" class="sm-i" data-search data-tip="Search" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="lb">Search</span></button><div class="sm-fold"><div><form data-f="hfind" data-kind="p" style="--i:0"><label for="q-m-p">Project number</label><div><input id="q-m-p" data-m="p" placeholder="e.g. 123456" autocomplete="off" spellcheck="false" enterkeyhint="search"><button aria-label="Search project number"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></form><form data-f="hfind" data-kind="s" style="--i:1"><label for="q-m-s">Serial number</label><div><input id="q-m-s" data-m="s" placeholder="e.g. 1234567" autocomplete="off" spellcheck="false" enterkeyhint="search"><button aria-label="Search serial number"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></form><form data-f="hfind" data-kind="c" style="--i:2"><label for="q-m-c">Customer</label><div><input id="q-m-c" data-m="c" placeholder="Name or BP number" autocomplete="off" spellcheck="false" enterkeyhint="search"><button aria-label="Search customer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></form><form data-f="hfind" data-kind="d" style="--i:3"><label for="q-m-d">Documents</label><div><input id="q-m-d" data-m="d" placeholder="File name or project" autocomplete="off" spellcheck="false" enterkeyhint="search"><button aria-label="Search documents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></form></div></div></div>
+    <div class="q-tabs" role="tablist" aria-orientation="vertical" aria-label="Pages"><button type="button" role="tab" data-tab="main" data-tip="Home" aria-label="Home" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7v8.5a.5.5 0 0 1-.5.5H15v-6H9v6H4.5a.5.5 0 0 1-.5-.5z"/></svg><span class="lb">Home</span><small data-n="main"></small></button><button type="button" role="tab" data-tab="projects" data-tip="Master data" aria-label="Master data" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M9 9.5v10"/></svg><span class="lb">Master data</span><small data-n="projects"></small></button><button type="button" role="tab" data-tab="customers" data-tip="Customers" aria-label="Customers" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.4-3.600 3-5.500 6.500-5.500s6.100 1.900 6.500 5.500M16 5.300a3.500 3.500 0 0 1 0 6.400M18 14.600c2 .8 3.200 2.400 3.500 4.900"/></svg><span class="lb">Customers</span><small data-n="customers"></small></button><button type="button" role="tab" data-tab="docs" data-tip="Documents" aria-label="Documents" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.500h8l4.500 4.500v12a.5.5 0 0 1-.5.5H6a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5z"/><path d="M13.500 3.500V8.500h5M8.500 13h7M8.500 16.500h5"/></svg><span class="lb">Documents</span><small data-n="docs"></small></button><button type="button" role="tab" data-tab="report" data-tip="Generate service report" aria-label="Generate service report" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.500 11V4a.5.5 0 0 0-.5-.5H6a.5.5 0 0 0-.5.5v16a.5.5 0 0 0 .5.5h5M9 8h6M9 12h4"/><path d="m14 20.500.6-2.900 4.900-4.900 2.300 2.300-4.900 4.900z"/></svg><span class="lb">Generate service report</span></button></div>
+    <div class="sm-set" id="q-set"><div class="sm-fold"><div>
+      <div class="sm-me"><span class="av" id="av">?</span><span class="lb"><b id="whoName"></b><small id="whoRole"></small></span></div>
+      <button type="button" class="sm-i hide" id="usersBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.5-4.200 3.500-6.500 7.500-6.500s7 2.300 7.500 6.500"/></svg><span class="lb">Users</span><span class="nbad hide"></span></button>
+      <button type="button" class="sm-i" data-display><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="4.500" width="17" height="12" rx="2"/><path d="M12 16.500v4M8 20.500h8"/></svg><span class="lb">Display</span></button>
+      <button type="button" class="sm-i" id="outBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4.500H5.500a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1H10M15 8l4 4-4 4M19 12H9.500"/></svg><span class="lb">Sign out</span></button>
+    </div></div><button type="button" class="sm-i" id="q-gear" data-tip="Settings" aria-label="Settings" aria-expanded="false" aria-controls="q-set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3.500v2.700M12 17.800v2.700M3.500 12h2.700M17.800 12h2.700M6 6l1.900 1.900M16.100 16.100 18 18M18 6l-1.900 1.900M7.900 16.100 6 18"/></svg><span class="lb">Settings</span><span class="nbad hide" id="q-gearn"></span><span class="sm-dn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.500 6 6 6-6"/></svg></span></button></div>
+  </div></aside>
+  <div id="q-shade"></div><div id="q-tip" aria-hidden="true"></div>
+  <header class="top"><button type="button" class="sm-tg" data-menu aria-expanded="false" aria-label="Open menu" aria-controls="q-side"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="brand"><span class="mark"><i style="height:9px"></i><i style="height:16px"></i><i style="height:12px"></i></span>Q-Servicedata</div><button type="button" class="sm-tg" data-search aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button></header>
+</div>
+
+<!-- toast -->
+<style>
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);background:var(--black);color:#fff;padding:12px 18px;border-radius:10px;z-index:70;transition:transform .4s cubic-bezier(.2,.9,.2,1);max-width:min(560px,92vw);font-size:.9375rem;border-left:4px solid var(--red)}
+#toast.on{transform:translate(-50%,0)}
+</style>
+<div id="toast" role="status"></div>
+
+<script src="xlsx.full.min.js?v=c9506197"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3800)}
+const reduce=()=>document.documentElement.dataset.motion==='off';
+
+/* ---------- ripple on buttons ---------- */
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn,.q-btn');if(!b||reduce())return;const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height),i=document.createElement('span');i.className='rip';i.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;b.appendChild(i);setTimeout(()=>i.remove(),650)});
+
+/* ---------- login hero ---------- */
+const HB=[34,48,41,57,52,66,60,74,70,83,78,95];
+$('#heroBars').innerHTML=HB.map((h,i)=>`<b class="${i===HB.length-1?'hot':''}" style="height:${h}%;animation-delay:${i*.07}s,${1.4+i*.2}s"></b>`).join('')+`<svg viewBox="0 0 120 100" preserveAspectRatio="none"><path d="${HB.map((h,i)=>(i?'L':'M')+(i*10+5)+' '+(100-h-6)).join(' ')}" vector-effect="non-scaling-stroke"/></svg>`;
+
+}
+</script>
+<link rel="stylesheet" href="projects.css?v=d9c37a5c">
+<link rel="stylesheet" href="report.css?v=16b1a026">
+<script src="menu.js?v=a22205a9"></script>
+<script src="access.js?v=5d54ad76"></script>
+<script src="report.js?v=4e016aad"></script>
+<script src="projects.js?v=0a87f9bd"></script>
+</body>
+</html>
