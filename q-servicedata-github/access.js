@@ -11,7 +11,7 @@ const out=v=>{try{if(v===undefined)return localStorage.getItem(OUT)==='1';v?loca
 let user=null,db=null,me={name:''},id=null,admin=false,allowed=false,opened=false,go;const ready=new Promise(r=>go=r);
 const card=(title,text,extra='')=>{$('authCard').innerHTML=`<h2>${title}</h2><p class="sub">${text}</p>${extra}<div class="err" id="authErr" role="alert"></div>`};
 const btn=(t,k,cls='pri')=>`<button type="button" class="btn ${cls}" data-auth="${k}">${t}</button>`;
-function open(){allowed=true;go({user,db,id,admin});enter()}
+function openApp(){allowed=true;go({user,db,id,admin});enter()}
 function enter(){opened=true;out(false);$('login').classList.add('hide');$('app').classList.remove('hide');$('whoName').textContent=me.name||(admin?'Admin':'Member');$('av').textContent=(me.name||(admin?'A':'M'))[0].toUpperCase();$('usersBtn').classList.toggle('hide',!admin);$('whoRole').textContent=admin?'Admin':'Member';dispatchEvent(new Event('q-open'))}
 function leave(){opened=false;$('app').classList.add('hide');const l=$('login');l.classList.remove('hide');l.style.animation='fade .4s';scrollTo(0,0)}
 const askForm=()=>card('Request access',`You are signed in as ${esc(self.QMail())}. The admin must approve you before you can see the database.`,`<label for="reqNote">Your name and company</label><input class="in" id="reqNote" maxlength="120" value="${esc(me.name)}" autocomplete="name">${btn('Request access','ask')}<div class="swap"><button type="button" class="link" data-qout>Use another account</button></div>`);
@@ -23,12 +23,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='reqNo
 (async()=>{
  const slow=0;
  user=await use('user');admin=!!(await user?.isOwner?.());me=await user?.me?.()||me;id=me.id||await user?.id?.()||null;
- if(admin){clearTimeout(slow);db=await use('db');open();if(db)watch();return}
+ if(admin){clearTimeout(slow);db=await use('db');openApp();if(db)watch();return}
  db=user?await use('db'):null;clearTimeout(slow);
  if(!user||!db)return card('The database cannot be reached','Please reload the page.');
  if(!id)return;
  let last='';db.doc('members/'+id).onSnapshot(async s=>{const st=s.exists?s.data().status:'none';if(st===last)return;last=st;
-  if(st==='approved')return open();
+  if(st==='approved')return openApp();
   if(allowed)return location.reload();
   if(st==='refused')return card('No access','The admin has not given you access to this database. Please contact the admin if this is a mistake.','<button type="button" class="link" data-qout>Use another account</button>');
   const r=await db.doc('requests/'+id).get().catch(()=>null);if(last!=='none')return;r?.exists?waiting():askForm()},()=>card('No access yet','Please reload the page. If this message stays, contact the admin.','<button type="button" class="link" data-qout>Use another account</button>'))

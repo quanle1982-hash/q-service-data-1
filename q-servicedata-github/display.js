@@ -32,7 +32,7 @@ function paint(){
  <fieldset><legend>Text size</legend><div class="q-opts two">${SIZE.map(([v,l])=>radio('size',v,l)).join('')}</div><p>Automatic adjusts the text to the width of your screen.</p></fieldset>
  <fieldset><legend>Animation</legend><div class="q-opts two">${MOVE.map(([v,l])=>radio('motion',v,l)).join('')}</div>${calm.matches?'<p>Your device is set to reduce motion. Choose On to see animations in this app.</p>':''}</fieldset>
  <button type="button" class="q-btn" data-reset>Reset to default</button><p>These settings are saved in this browser and only change your own view.</p></form>`}
-function open(){
+function openDisplay(){
  if(!dlg){dlg=document.createElement('dialog');dlg.id='q-disp';dlg.setAttribute('aria-labelledby','q-disp-t');document.body.append(dlg);
   dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-x]'))dlg.close();else if(e.target.closest('[data-reset]')){s={...DEF};save();paint();dlg.querySelector('[data-reset]').focus()}});
   dlg.addEventListener('submit',e=>e.preventDefault());
@@ -40,5 +40,5 @@ function open(){
  Object.keys(URLS).forEach(load);paint();dlg.showModal()}
 function save(k){try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}apply();dispatchEvent(new CustomEvent('q-display',{detail:k||''}))}
 self.QDisplay={open};
-document.addEventListener('click',e=>{if(e.target.closest?.('[data-display]'))open()});
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-display]'))openDisplay()});
 }
