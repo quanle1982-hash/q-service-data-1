@@ -39,6 +39,6 @@ function openDisplay(){
   dlg.addEventListener('change',e=>{const k=e.target.name.slice(2);s[k]=e.target.value;save(k)})}
  Object.keys(URLS).forEach(load);paint();dlg.showModal()}
 function save(k){try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}apply();dispatchEvent(new CustomEvent('q-display',{detail:k||''}))}
-self.QDisplay={open};
+self.QDisplay={open:openDisplay};
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-display]'))openDisplay()});
 }
