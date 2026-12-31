@@ -52,3 +52,5 @@
 .rp-opt{position:relative}#q-rep .rp-opt label{grid-template-columns:auto minmax(0,1fr)}.rp-opt em{position:absolute;right:12px;top:-11px}.rp-one h4{margin-bottom:4px}
 /* The saving message is only shown when the report could not be saved */
 #q-rep .rp-doc:not(.bad){position:absolute;width:1px;height:1px;margin:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%)}
+/* A text with a choice gets a green tick; the next one is marked for a moment */
+.rp-one.done h4::after{content:"✓ Chosen";margin-left:10px;color:var(--ok);font-weight:600;font-size:.8125rem}.rp-one.next h4{animation:rp-next 1.6s ease-out}@keyframes rp-next{0%,60%{color:var(--btn)}}

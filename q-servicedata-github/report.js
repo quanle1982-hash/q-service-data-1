@@ -82,7 +82,7 @@ const ask=todo=>`${PROMPT}\n\nMachine: ${cur.model||'not given'}\nTexts:\n${JSON
 /* A text is checked when Claude has answered for it. Changing it on the first page asks for a new check */
 const done1=p=>!!p.s.ai||!!p.s.none,noAi=()=>sample===null&&local==='no',auto=()=>!!sample||sample===null&&local==='yes',ready=()=>!!cur&&(cur.skip||noAi()||parts().every(done1));
 function take(a,todo){let n=0;for(const p of todo){const x=a?.texts?.[p.k],v=typeof x==='string'?{best:x}:x&&typeof x==='object'?x:{},seen=new Set(),o=[];for(const[k,l]of KIND){const t=typeof v[k]==='string'?lines(v[k]).join(p.one?' ':'\n'):'';if(t&&!seen.has(t)){seen.add(t);o.push({l,t})}}
-  if(o.length){p.s.opts=o;p.s.ai=o[0].t;p.s.use='ai';p.s.pick=0;delete p.s.none;n++}}if(n){cur.checks=(Array.isArray(a.checks)?a.checks:[]).filter(x=>typeof x==='string'&&x.trim()).slice(0,12);delete cur.skip;stuck=false;touch()}return n}
+  if(o.length){p.s.opts=o;p.s.ai=o[0].t;p.s.use='ai';p.s.pick=0;delete p.s.none;delete p.s.ok;n++}}if(n){cur.checks=(Array.isArray(a.checks)?a.checks:[]).filter(x=>typeof x==='string'&&x.trim()).slice(0,12);delete cur.skip;stuck=false;touch()}return n}
 let stuck=false;
 /* The website has no Claude of its own. There, Chrome's built-in writing AI does the check on the user's computer: free, and no text leaves the computer.
    local: undefined = not known yet, 'yes' = ready, 'get' = Chrome must download it once, 'no' = not on this device */
@@ -101,12 +101,13 @@ const LFORM={type:'object',properties:{best:{type:'string'},fix:{type:'string'},
 const tell=t=>{working=t;const e=$('rp-now');if(e)e.textContent=t};
 const VI=/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i,sameNums=(a,b)=>{const x=nums(a),y=nums(b);return x.size===y.size&&[...x].every(n=>y.has(n))};
 async function onPc(todo,signal,r){let base,tr;try{base=await self.LanguageModel.create({...LO,initialPrompts:[{role:'system',content:LSYS}],signal,monitor(m){m.addEventListener('downloadprogress',e=>{if(e.loaded<1)tell(`Chrome is downloading its writing assistant: ${Math.round(e.loaded*100)}%. This happens only once. You can keep working in another tab.`)})}});local='yes';try{localStorage.setItem(KEY,'1')}catch{}
-  let i=0;for(const p of todo){tell(`Checking the grammar and wording: ${++i} of ${todo.length}`);let src=p.s.raw,got=false;
-   if(VI.test(src))try{tr=tr||await self.Translator.create({sourceLanguage:'vi',targetLanguage:'en',signal});src=await tr.translate(src)}catch(e){if(signal.aborted)throw e;src=''}
-   for(let n=0;src&&n<2&&!got;n++){let c;try{c=await base.clone({signal});const a=JSON.parse(await c.prompt('Text:\n'+src,{responseConstraint:LFORM,signal}));
-     /* The small model can lose a number. Such a version is not offered */
-     for(const k of['best','fix','short'])if(typeof a[k]!=='string'||!sameNums(p.s.raw,a[k]))delete a[k];if(cur!==r)return;got=!!take({texts:{[p.k]:a}},[p])}catch(e){if(signal.aborted)throw e}finally{c?.destroy?.()}}
-   if(cur!==r)return;if(!got){p.s.none=true;touch()}show1(p)}}
+  /* One line at a time: the small model then keeps every line and every fact. A line that loses a number stays close to the original */
+  const all=todo.reduce((a,p)=>a+lines(p.s.raw).length,0);let i=0;for(const p of todo){const out={best:[],fix:[],short:[]};let got=false;
+   for(const ln of lines(p.s.raw)){tell(`Checking the grammar and wording: ${++i} of ${all}`);let src=ln,a=null;
+    if(VI.test(ln))try{tr=tr||await self.Translator.create({sourceLanguage:'vi',targetLanguage:'en',signal});src=await tr.translate(ln)}catch(e){if(signal.aborted)throw e;src=''}
+    for(let n=0;src&&n<2&&!a;n++){let c;try{c=await base.clone({signal});const x=JSON.parse(await c.prompt('Text:\n'+src,{responseConstraint:LFORM,signal}));for(const k in out)if(typeof x[k]!=='string'||!x[k].trim()||!sameNums(ln,x[k]))delete x[k];else x[k]=x[k].replace(/\s*\n\s*/g,' ');if(x.best||x.fix||x.short)a=x}catch(e){if(signal.aborted)throw e}finally{c?.destroy?.()}}
+    if(cur!==r)return;if(a)got=true;const keep=src&&sameNums(ln,src)?src:ln;for(const k in out)out[k].push(a?.[k]||a?.best||a?.fix||keep)}
+   if(!(got&&take({texts:{[p.k]:Object.fromEntries(Object.entries(out).map(([k,v])=>[k,v.join('\n')]))}},[p]))){p.s.none=true;touch()}show1(p)}}
  finally{base?.destroy?.();tr?.destroy?.()}}
 async function improve(all){if(working||!sample&&!['yes','get'].includes(local))return;const r=cur,todo=parts().filter(p=>all||!done1(p));if(!todo.length)return;if(all)todo.forEach(p=>delete p.s.none);tell(sample?'Claude is checking the grammar and polishing your report. This usually takes 10 to 60 seconds.':'Starting the check…');ctl=new AbortController();const sig=ctl.signal;say('');
  const run=sample?sample.json(ask(todo),{signal:sig,cache:false}):onPc(todo,sig,r);paint();
@@ -149,19 +150,24 @@ const optsOf=s=>s.opts?.length?s.opts:s.ai?[{l:'Improved',t:s.ai}]:[];
 /* One text and its versions. Double-click a version to use it, or click in it and change the words */
 function revText(p){const s=p.s,o=optsOf(s),on=s.use==='ai'?s.pick??0:-1,w=s.use==='ai'?diff(s):'',wait=working&&!done1(p),tip=l=>KIND.find(k=>k[1]===l)?.[2]||'';
  const card=(v,l,t,sub)=>`<div class="rp-opt${on===v?' sel':''}" data-ov="${v}" data-rk="${p.k}"><label><input type="radio" name="rp-${p.k}" data-ro="${v}" data-rk="${p.k}"${on===v?' checked':''}><span class="rp-ol"><b>${l}</b><small>${sub}</small></span><em>In the report</em></label><textarea data-re="${v}" data-rk="${p.k}" rows="1" spellcheck="true" lang="en" aria-label="${l}: ${p.l}">${esc(t)}</textarea></div>`;
- return`<div class="rp-one" data-one="${p.k}" role="group" aria-label="${p.l}"><h4>${p.l.replace(/^Day \d+: /,'').replace(/^./,c=>c.toUpperCase())}</h4><div class="rp-opts">${o.map((x,i)=>card(i,x.l,x.t,tip(x.l))).join('')}${wait?'<div class="rp-opt rp-wait" aria-hidden="true"><i></i><i></i><i></i></div>':''}${card(-1,'My text',s.raw,s.none&&!o.length?'No better version was found':'As you wrote it')}</div><p class="rp-warn"${w?'':' hidden'}>${esc(w)} Please compare the numbers.</p></div>`}
+ return`<div class="rp-one${s.ok?' done':''}" data-one="${p.k}" role="group" aria-label="${p.l}"><h4>${p.l.replace(/^Day \d+: /,'').replace(/^./,c=>c.toUpperCase())}</h4><div class="rp-opts">${o.map((x,i)=>card(i,x.l,x.t,tip(x.l))).join('')}${wait?'<div class="rp-opt rp-wait" aria-hidden="true"><i></i><i></i><i></i></div>':''}${card(-1,'My text',s.raw,s.none&&!o.length?'No better version was found':'As you wrote it')}</div><p class="rp-warn"${w?'':' hidden'}>${esc(w)} Please compare the numbers.</p></div>`}
 function useOpt(k,v){const p=parts().find(x=>x.k===k);if(!p)return;const s=p.s,o=optsOf(s);if(v<0){s.use='raw';s.pick=-1}else{if(!o[v])return;s.opts=o;s.use='ai';s.pick=v;s.ai=o[v].t}touch();
  const e=root.querySelector(`[data-one="${k}"]`);e.querySelectorAll('[data-ov]').forEach(c=>{const y=+c.dataset.ov===v;c.classList.toggle('sel',y);c.querySelector('input').checked=y});const w=v<0?'':diff(s),n=e.querySelector('.rp-warn');n.hidden=!w;n.textContent=w+' Please compare the numbers.'}
+/* After a choice the app goes to the next text that has no choice yet. After the last choice it opens the report. Any other action stops this */
+let going=0;const halt=()=>{clearTimeout(going);going=0};
+function pickOpt(k,v){useOpt(k,v);const ps=parts(),p=ps.find(x=>x.k===k);if(!p)return;p.s.ok=true;touch();root.querySelector(`[data-one="${k}"]`)?.classList.add('done');halt();
+ const at=ps.indexOf(p),n=[...ps.slice(at+1),...ps.slice(0,at)].find(x=>!x.s.ok);
+ going=setTimeout(()=>{going=0;if(step!==2||!cur)return;if(!n)return ready()&&!working?create():undefined;const e=root.querySelector(`[data-one="${n.k}"]`);if(!e)return;const top=root.querySelector('.rp-top').getBoundingClientRect().bottom;scrollBy({top:e.getBoundingClientRect().top-top-24,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches||document.documentElement.dataset.motion==='off'?'auto':'smooth'});root.querySelectorAll('.rp-one.next').forEach(x=>x.classList.remove('next'));e.classList.add('next')},n?350:600)}
 /* The words typed in a version go into the report at once */
-function editOpt(t){const p=parts().find(x=>x.k===t.dataset.rk),v=+t.dataset.re;if(!p)return;if(v<0){if(!t.value.trim())return;p.s.raw=t.value}else{const o=optsOf(p.s);if(!o[v])return;o[v].t=t.value;p.s.opts=o}useOpt(p.k,v)}
+function editOpt(t){const p=parts().find(x=>x.k===t.dataset.rk),v=+t.dataset.re;if(!p)return;if(v<0){if(!t.value.trim())return;p.s.raw=t.value}else{const o=optsOf(p.s);if(!o[v])return;o[v].t=t.value;p.s.opts=o}useOpt(p.k,v);p.s.ok=true;t.closest('.rp-one').classList.add('done')}
 let manual=false;
 const steps3=()=>`<ol class="rp-how2"><li><b>Copy and open Claude</b><span>Paste your text there and send it.</span>${btn('copy','Copy and open Claude')}</li><li><b>Copy Claude’s answer</b><span>Use the copy button on the answer.</span></li><li><b>Come back here</b><span>The versions appear below.</span>${btn('paste','Paste the answer')}</li></ol><textarea id="rp-ask" rows="3" aria-label="Text to copy" readonly hidden></textarea><label id="rp-ansl" hidden>Answer from Claude<textarea id="rp-ans" rows="2" placeholder="Paste the whole answer here"></textarea></label>`;
 const review=()=>{const ps=parts(),ok=ps.every(done1),own=btn('skip','Skip the check'),
- how='<b>Double-click</b> a version to use it. <b>Click</b> in a version to change the words.',
+ how='<b>Double-click</b> a version to use it. The app then goes to the next text, and after the last one to the report. <b>Click</b> in a version to change the words.',
  groups=[...new Map(ps.map(p=>{const m=/^[dpc](\d+)/.exec(p.k);return[m?m[1]:p.k,m?`Day ${+m[1]+1}${cur.days[+m[1]]?.date?' – '+long(cur.days[+m[1]].date):''}`:p.k==='result'?'Result':'Visit']}))].map(([g,l])=>[l,ps.filter(p=>(/^[dpc](\d+)/.exec(p.k)?.[1]??p.k)===g)]);
  return`${working?`<section class="q-card rp-work"><div class="wait" aria-hidden="true"><i></i><i></i><i></i></div><p id="rp-now" role="status">${working}</p>${own}</section>`
  :sample===undefined||!sample&&local===undefined?'<p class="q-msg">Starting the check…</p>'
- :ok?`<section class="q-card rp-okc"><div><h3>The wording is checked</h3><p class="q-mute">${how} Then press <b>Create report</b> at the top.</p></div>${auto()?btn('redo','Check again'):''}</section>`
+ :ok?`<section class="q-card rp-okc"><div><h3>The wording is checked</h3><p class="q-mute">${how}</p></div>${auto()?btn('redo','Check again'):''}</section>`
  :auto()?`<section class="q-card rp-okc"><div><h3>The check has stopped</h3><p class="q-mute">${how}</p></div><div class="q-row">${own}${btn('improve','Check the wording','red')}</div></section>`
  :local==='get'?`<section class="q-card rp-stack"><h3>Turn on the automatic check</h3><p>Chrome has a free writing assistant that works on your own computer. Your text is not sent anywhere. Chrome downloads it one time, a few GB, so use Wi-Fi. After that, every report is checked by itself.</p><div class="q-row">${btn('improve','Turn on','red')}${own}</div></section>`
  :`<section class="q-card rp-stack"><h3>No automatic check on this device</h3><p>Click in your text below to change it, then press <b>Create report</b> at the top. For the automatic check, open this page in Chrome on a computer.</p>${manual?steps3():`<div>${btn('manual','Check by hand with Claude','lnk')}</div>`}</section>`}
@@ -288,7 +294,7 @@ async function click(e){const b=e.target.closest('[data-rp]');if(!b||b.disabled)
 function input(e){const t=e.target,k=t.dataset.rf;if(t.tagName==='TEXTAREA')fit(t);
  if(t.dataset.re!=null)return editOpt(t);
  if(!k||!cur)return;const v=t.type==='checkbox'?t.checked:t.value,[a,b,c]=k.split('.');if(errs[k])ok(k);
- const text=s=>{s.raw=v;s.ai='';s.use='raw';delete s.opts;delete s.pick;delete s.none;delete cur.skip};
+ const text=s=>{s.raw=v;s.ai='';s.use='raw';delete s.opts;delete s.pick;delete s.none;delete s.ok;delete cur.skip};
  if(a==='co')cur.co[b]=v;else if(b){const d=cur.days[a];if(b==='cap')text(d.photos[c].cap);else if(b==='detail'||b==='plan')text(d[b]);else d[b]=v}else if(a==='purpose'||a==='result')text(cur[a]);else cur[a]=v;touch();if(PICK.includes(k))openList(k,true)}
 function change(e){const t=e.target;if(t.dataset.ro!=null)return useOpt(t.dataset.rk,+t.dataset.ro);if(t.dataset.re!=null)return;if(t.dataset.rpup!=null){const fs=[...t.files];t.value='';add(cur.days[+t.dataset.rpup],fs);return}if(t.id==='rp-office'){const c=offices()[t.value];if(t.value&&c){cur.co={name:c.name,addr:c.addr};delete errs['co.name'];touch();paint();$('rp-office')?.focus()}return}const k=t.dataset.rf;if(['customer','project','serial'].includes(k))match(k);
  if(k==='start'&&cur.start&&!cur.days[0].date){cur.days[0].date=cur.start;const f=root.querySelector('[data-rf="0.date"]');if(f)f.value=cur.start;ok('0.date')}
@@ -297,7 +303,10 @@ self.QReport={
  mount(el){root=el;gen++;el.addEventListener('click',click);el.addEventListener('input',input);el.addEventListener('change',change);el.addEventListener('focusin',e=>{const k=e.target.dataset.rf;PICK.includes(k)?openList(k):shut()});el.addEventListener('focusout',e=>{if(PICK.includes(e.target.dataset.rf))shut(e.target.dataset.rf)});el.addEventListener('keydown',keys);
   el.addEventListener('mousedown',e=>{const l=e.target.closest('.rp-list');if(l)e.preventDefault();else if(PICK.includes(e.target.dataset?.rf)&&e.target===document.activeElement&&$('rp-l-'+e.target.dataset.rf).hidden)openList(e.target.dataset.rf)});
   el.addEventListener('click',e=>{const l=e.target.closest('.rp-list');if(!l)return;e.preventDefault();const o=e.target.closest('[role=option]');if(o)choose(l.id.slice(5),o.dataset.v)});
-  el.addEventListener('dblclick',e=>{const c=e.target.closest('[data-ov]');if(c){useOpt(c.dataset.rk,+c.dataset.ov);getSelection()?.removeAllRanges();const t=e.target;if(t.tagName==='TEXTAREA')t.setSelectionRange(t.selectionEnd,t.selectionEnd);return}const z=e.target.closest('[data-drop]');if(z&&!e.target.closest('input,button,label,img'))z.querySelector('[data-rpup]')?.click()});
+  for(const t of['pointerdown','keydown','wheel'])el.addEventListener(t,halt,{passive:true});
+  /* A mouse click or tap on the round button is a choice. Arrow keys only change the mark */
+  el.addEventListener('click',e=>{const i=e.target;if(i.dataset?.ro!=null&&(e.detail>0||e.pointerType))pickOpt(i.dataset.rk,+i.dataset.ro)});
+  el.addEventListener('dblclick',e=>{const c=e.target.closest('[data-ov]');if(c){pickOpt(c.dataset.rk,+c.dataset.ov);getSelection()?.removeAllRanges();const t=e.target;if(t.tagName==='TEXTAREA')t.setSelectionRange(t.selectionEnd,t.selectionEnd);return}const z=e.target.closest('[data-drop]');if(z&&!e.target.closest('input,button,label,img'))z.querySelector('[data-rpup]')?.click()});
   for(const t of['dragover','dragleave','drop'])el.addEventListener(t,e=>{const z=e.target.closest('[data-drop]');if(!z)return;e.preventDefault();z.classList.toggle('over',t==='dragover');if(t==='drop'&&e.dataTransfer.files.length)add(cur.days[+z.dataset.drop],e.dataTransfer.files)});paint()},
  state:()=>cur&&filled(cur)?{cur:JSON.parse(JSON.stringify(cur,(k,v)=>k==='tmp'?undefined:v)),step}:null,
  restore(d){if(d?.cur){cur=d.cur;step=d.step===3?2:d.step||1;touch()}}};
