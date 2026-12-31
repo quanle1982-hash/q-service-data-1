@@ -303,3 +303,15 @@ a.q-btn{text-decoration:none}
 .q-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;max-height:132px;overflow:auto}.q-chips li{display:flex;align-items:center;gap:2px;padding-left:12px;border:1px solid var(--line);border-radius:99px;font-size:.9375rem}.q-chips button{width:34px;height:34px;border:0;background:none;color:inherit;font-size:1.25rem;line-height:1;cursor:pointer;border-radius:99px}
 #q-out .q-cu label.q-mgc{flex:1;min-width:0;display:flex;flex-direction:row;font-size:1rem;gap:12px;justify-content:space-between;align-items:center;margin:0;cursor:pointer;min-height:44px}.q-mgc>span{min-width:0;display:grid;gap:2px;overflow-wrap:anywhere}#q-out .q-cu .q-mgc input{flex:none;width:22px;height:22px;min-height:0;margin:0;padding:0;accent-color:var(--red)}.q-cu.sel{outline:2px solid var(--red);outline-offset:-1px}
 @media(max-width:900px){.q-mgbar{top:64px}}
+/* ---------- where to type: pale yellow boxes, in every theme. Grey = locked. ---------- */
+:root{--in:light-dark(#fff7d6,#322d18);--inb:light-dark(#b08415,#9c8236);--inp:light-dark(#6f6343,#c2b48a)}:root[data-look=contrast]{--in:#fff3b0;--inb:#000;--inp:#4a4024}
+:is(#q-out,#q-pop,#q-fold,#q-side,dialog) :is(input:not([type=checkbox],[type=radio],[type=file],[type=range],[type=color],[readonly],:disabled),textarea:not([readonly],:disabled)):not(#\#){background:var(--in);border:1.5px solid var(--inb);color:var(--ink)}
+:is(#q-out,#q-pop,#q-fold,#q-side,dialog) :is(input,textarea):not(#\#)::placeholder{color:var(--inp);opacity:1}
+:is(#q-out,#q-pop,#q-fold,#q-side,dialog) :is(input:not([type=checkbox],[type=radio],[type=file],[readonly],:disabled),textarea:not([readonly],:disabled)):not(#\#):hover{border-color:var(--ink)}
+:is(#q-out,#q-pop,#q-fold,#q-side,dialog) :is(input:not([type=checkbox],[type=radio],[type=file],[readonly],:disabled),textarea:not([readonly],:disabled)):not(#\#):focus{background:var(--panel);border-color:var(--red);outline:3px solid color-mix(in srgb,var(--red) 40%,transparent);outline-offset:0}
+/* choices inside a form are filled in too; list filters stay white */
+:is(#q-out form,#q-pop form,#q-svc,#q-rep) label select:not(:disabled):not(#\#){background-color:var(--in);border:1.5px solid var(--inb)}
+:is(#q-out,#q-pop) :is(input[readonly],select:disabled):not(#\#){background:var(--panel2);border:1.5px dashed var(--line);color:var(--mute)}
+#q-out #q-rep :is(input,textarea)[aria-invalid=true]:not(#\#){border-color:var(--bad)}
+#q-side .sm-find :is(input):not(#\#){color:var(--ink)}
+#q-side .sm-find form div button:not(#\#){color:var(--ink);opacity:1}

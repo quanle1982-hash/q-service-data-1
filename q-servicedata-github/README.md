@@ -40,7 +40,7 @@ These values are not passwords. The rules from step 2 protect the data.
 ## Step 6. First start (admin)
 1. Open the link and sign in with the admin account.
 2. Settings > **Restore backup** > choose the data file.
-3. Click **Connect Google Drive** at the bottom right. Google shows "Google hasn't verified this app", because this is your own app: Advanced > Go to the app > tick the Google Drive box > Continue.
+3. Click **Connect to database** at the bottom right. Google shows "Google hasn't verified this app", because this is your own app: Advanced > Go to the app > tick the Google Drive box > Continue.
 4. Google Drive box > **Change folder** > choose your folder. The scan starts by itself.
 
 ## Step 7. Check the access rules
@@ -55,7 +55,7 @@ These values are not passwords. The rules from step 2 protect the data.
 - After every update, publish `firestore.rules` again (step 2.4), or drafts cannot be saved.
 
 ## Good to know
-- The Google Drive connection lasts about one hour. Click **Connect Google Drive** again when the button shows. The rest of the app keeps working.
+- The Google Drive connection lasts about one hour. Click **Connect to database** again when the button shows. The rest of the app keeps working.
 - The free Firebase plan allows 50,000 reads and 20,000 writes a day.
 - Use Settings > **Back up data** often. Logos and picture previews are not in the backup.
 - To change the admin, change the email in `config.js` **and** in `firestore.rules`, then publish the rules again.
