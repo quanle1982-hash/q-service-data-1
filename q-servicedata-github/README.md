@@ -50,6 +50,7 @@ These values are not passwords. The rules from step 2 protect the data.
 
 ## Service reports
 - **Generate service report** makes a PDF from visit notes and photos. Drafts are private to the person who writes them.
+- The wording is checked by the writing AI built into Chrome (version 148 or newer, on a computer). It is free and the text stays on that computer. Each user turns it on once. It needs about 22 GB of free disk space and 16 GB of memory, or a graphics card with more than 4 GB. Users can always skip the check.
 - Finished PDFs go to the Google Drive folder *Service report*. Its id is `REPORTS` in `projects.js` and `FOLDER` in `access.js`.
 - Approving a user also lets that person view this folder; removing the user stops it. Google Drive must be connected at that moment.
 - After every update, publish `firestore.rules` again (step 2.4), or drafts cannot be saved.
