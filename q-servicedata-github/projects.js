@@ -167,11 +167,11 @@ const box=document.createElement('dialog');box.id='q-pop';box.setAttribute('aria
 {const shut=box.close.bind(box);box.close=()=>{out.inert=false;document.documentElement.classList.remove('q-lock');shut()}}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&box.open&&!document.querySelector('dialog:modal'))box.close()});
 /* The close event arrives late: ignore it when the pop-up is already open again */
-box.addEventListener('close',()=>{if(box.open)return;if(moving()&&backTo){out.animate([{opacity:.35,transform:'scale(.985)'},{opacity:1,transform:'none'}],{duration:260,easing:EZ});glow([...out.querySelectorAll('[data-pop]')].find(x=>x.dataset.pop===backTo));backTo=''}V.sn=null;V.svc=false;V.note='';box.innerHTML='';menuSync()});
+box.addEventListener('close',()=>{if(box.open)return;if(moving()&&backTo){out.animate([{opacity:.35,transform:'scale(.985)'},{opacity:1,transform:'none'}],{duration:260,easing:EZ});glow([...out.querySelectorAll('[data-pop]')].find(x=>x.dataset.pop===backTo));backTo=''}V.sn=null;V.svc=false;V.note='';box.innerHTML='';menuSync();self.QNav?.()});
 box.addEventListener('click',e=>{if(e.target===box)box.close()});
 box.addEventListener('scroll',()=>box.classList.toggle('down',box.scrollTop>150),{passive:true});
 let tapY=50;document.addEventListener('pointerdown',e=>{tapY=Math.round(e.clientY/innerHeight*100)},true);
-function openPop(key,serial){box.style.setProperty('--y',tapY+'%');V.sall='';V.svc=false;const f0=$('q-svc');if(f0)f0.remove();const at=tapEl?.dataset.pop===serial?spot(tapEl):null;V.sn={key,serial};V.note='';b0=Date.now();box.classList.toggle('morph',!!at&&moving());pop();menuSync();box.scrollTop=0;backTo=serial;fly(at,$('q-pop-t'))}
+function openPop(key,serial){box.style.setProperty('--y',tapY+'%');V.sall='';V.svc=false;const f0=$('q-svc');if(f0)f0.remove();const at=tapEl?.dataset.pop===serial?spot(tapEl):null;V.sn={key,serial};V.note='';b0=Date.now();box.classList.toggle('morph',!!at&&moving());pop();menuSync();self.QNav?.();box.scrollTop=0;backTo=serial;fly(at,$('q-pop-t'))}
 let backTo='';
 const upPop=(sec,label,accept='')=>`<label class="q-btn">${label}<input type="file" data-popup="${sec}" multiple${accept?` accept="${accept}"`:''}${busy?' disabled':''}></label>`;
 function pop(){
@@ -465,7 +465,7 @@ function draw(){
  const c=V.view==='customer'&&customer(V.key);
  if(V.view==='customer'&&!c&&ready&&cready){V.view='chome';say('That customer is no longer saved.')}
  if(V.view==='form'&&!form||V.view==='import'&&!imp)V.view='home';if(V.view==='cform'&&!cform)V.view='chome';
- out.classList.toggle('wide',V.view==='home');out.innerHTML=V.view==='report'?'<div id="q-rep"></div>':V.view==='main'?main():V.view==='docs'?docsPage():group(V.view)==='customers'?V.view==='cform'?ceditor():c?cdash(c):chome():V.view==='form'?editor():V.view==='import'?importer():p?dash(p):home();if(V.view==='report')self.QReport?.mount($('q-rep'));if(ready&&!shown){shown=true;t0=Date.now()}{const g=group(V.view),a=ORD.indexOf(from),b=ORD.indexOf(g);if(a!==b)out.dataset.way=b>a?'next':'back';else if(Date.now()-t0<40)out.dataset.way=['project','customer','form','cform','import'].includes(V.view)?'in':'up';from=g}{const k=V.view+V.key,w=out.querySelector('.q-tw');if(w&&at0&&k===atKey){w.scrollLeft=at0[0];w.scrollTop=at0[1]}atKey=k;if(V.view==='home'||V.view==='docs')paintSel(V.view==='docs'?'doc':'eq')}fit();menuSync();play(out,t0);pop();if(admin&&!V.sn&&c&&!c.sample){const a=cdocs(c.key);previews([...logosOf(c.key).slice(0,1),...a.filter(isPic).slice(0,V.call===c.key?1e4:24)])}}
+ out.classList.toggle('wide',V.view==='home');out.innerHTML=V.view==='report'?'<div id="q-rep"></div>':V.view==='main'?main():V.view==='docs'?docsPage():group(V.view)==='customers'?V.view==='cform'?ceditor():c?cdash(c):chome():V.view==='form'?editor():V.view==='import'?importer():p?dash(p):home();if(V.view==='report')self.QReport?.mount($('q-rep'));if(ready&&!shown){shown=true;t0=Date.now()}{const g=group(V.view),a=ORD.indexOf(from),b=ORD.indexOf(g);if(a!==b)out.dataset.way=b>a?'next':'back';else if(Date.now()-t0<40)out.dataset.way=['project','customer','form','cform','import'].includes(V.view)?'in':'up';from=g}{const k=V.view+V.key,w=out.querySelector('.q-tw');if(w&&at0&&k===atKey){w.scrollLeft=at0[0];w.scrollTop=at0[1]}atKey=k;if(V.view==='home'||V.view==='docs')paintSel(V.view==='docs'?'doc':'eq')}fit();menuSync();play(out,t0);pop();self.QNav?.();if(admin&&!V.sn&&c&&!c.sample){const a=cdocs(c.key);previews([...logosOf(c.key).slice(0,1),...a.filter(isPic).slice(0,V.call===c.key?1e4:24)])}}
 /* A redraw would lose the file being chosen, or close an open list, so it waits */
 let hold=0,late=0;const free=()=>{if(hold){hold=0;setTimeout(()=>refresh(),0)}};
 document.addEventListener('click',e=>{if(e.target.matches?.('input[type=file]'))hold=Date.now()+18e4},true);
@@ -1122,6 +1122,34 @@ self.QData={
 const hot=self.claude?.hot;
 hot?.snapshot?.(()=>({V:{...V},form:busy?null:form,cform:busy?null:cform,rep:self.QReport?.state()}));
 const start=d=>{if(d?.V){Object.assign(V,d.V);form=d.form||null;cform=d.cform||null;self.QReport?.restore(d.rep);if(V.view==='import')V.view='home';mark(group(V.view))}draw()};
+/* ---------- the browser's Back and Forward buttons ----------
+   Every page, equipment dashboard and report step is one stop. Back goes to the stop before it and does not leave the app.
+   On the first page, Back shows a note; only a second Back leaves. */
+{const H=history,where=()=>({view:V.view,key:V.key||'',q:V.q||'',hk:V.hk,m:{...V.m},sn:V.sn&&{key:V.sn.key,serial:V.sn.serial},rep:V.view==='report'?self.QReport?.place():null});
+ const kOf=w=>JSON.stringify([w.view,['project','customer'].includes(w.view)?w.key:'',w.view==='main'?[w.q,w.q?w.hk:'']:'',w.sn?.serial||'',w.rep?[w.rep.id,w.rep.step]:'']);
+ let n=0,at='',old='',on=false,moving=false,skip=false,wait=0;
+ const save=(w,how)=>{try{H[how]({qnav:n,w,old},'')}catch{}};
+ const note=()=>{if(moving||wait)return;wait=setTimeout(()=>{wait=0;if(moving)return;const w=where(),k=kOf(w);if(!on){at=k;return}if(k===at)return save(w,'replaceState');
+   /* Closing a dashboard is the same as going back */
+   if(k===old&&!w.sn&&JSON.parse(at)[3]){skip=true;return H.back()}
+   old=at;at=k;n++;save(w,'pushState')},0)};
+ const tell=t=>{let e=$('q-navt');if(!e){e=document.createElement('p');e.id='q-navt';e.setAttribute('role','status');document.body.append(e)}e.textContent=t;e.classList.add('on');clearTimeout(e.tm);e.tm=setTimeout(()=>e.classList.remove('on'),3500)};
+ /* Browsers only count a stop after the person has clicked or typed */
+ const arm=e=>{if(on||e.altKey||e.metaKey||e.ctrlKey||['Alt','Meta','Control','Shift','BrowserBack'].includes(e.key)||e.button>2)return;const w=where();on=true;at=kOf(w);old='';if(!(H.state?.qstart))try{H.replaceState({qstart:1},'')}catch{}n=1;save(w,'pushState')};
+ for(const t of['pointerdown','keydown'])addEventListener(t,arm,true);
+ addEventListener('popstate',async e=>{const s=e.state;if(s?.qstart){skip=false;if(!on)return;on=false;return tell('This is the first page. Press Back again to leave the app.')}
+  if(!s?.w)return;if(skip){skip=false;n=s.qnav;at=kOf(s.w);old=s.old||'';return}
+  const stay=()=>{skip=true;H.go(n-s.qnav||1)},open=[...document.querySelectorAll('dialog[open]')].filter(x=>x!==box).pop();
+  if(open){open.close();return stay()}
+  if(innerWidth<=900&&app.classList.contains('open')&&s.qnav<n){QMenu.close();return stay()}
+  if(busy){tell('The app is saving. Please wait a moment.');return stay()}
+  moving=true;try{const w=s.w,c=where();if(V.view==='report'&&!w.sn&&await self.QReport.goTo(w.view==='report'?w.rep:c.rep)===false)return stay();
+   on=true;n=s.qnav;old=s.old||'';if(V.sn&&w.sn?.serial!==V.sn.serial){V.sn=null;if(box.open)box.close()}
+   if(w.view==='report'&&V.view!=='report')await self.QReport?.goTo(w.rep);
+   if(w.view!==V.view||w.key!==V.key||w.view==='main'&&w.q!==V.q){const view=w.view==='form'&&!form||w.view==='import'&&!imp?'home':w.view==='cform'&&!cform?'chome':w.view;V.m={...w.m};setM();go(view,{key:w.key,q:w.q,hk:w.hk})}
+   if(w.sn&&!V.sn)openPop(w.sn.key,w.sn.serial)}
+  finally{moving=false;const w=where();at=kOf(w);save(w,'replaceState')}});
+ self.QNav=note}
 draw();if(hot?.ready)hot.ready(start);else if(hot?.data)start(hot.data);
 (async()=>{
  const use=n=>Promise.resolve(self.claude?.use?.(n)).catch(()=>null);
