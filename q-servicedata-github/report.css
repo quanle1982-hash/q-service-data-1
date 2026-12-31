@@ -50,3 +50,5 @@
 @media(max-width:560px){#q-rep .rp-top{top:-54px}#q-rep [data-rf]{scroll-margin-top:140px}}
 /* The mark of the chosen version sits on the card's edge, so it never covers the title */
 .rp-opt{position:relative}#q-rep .rp-opt label{grid-template-columns:auto minmax(0,1fr)}.rp-opt em{position:absolute;right:12px;top:-11px}.rp-one h4{margin-bottom:4px}
+/* The saving message is only shown when the report could not be saved */
+#q-rep .rp-doc:not(.bad){position:absolute;width:1px;height:1px;margin:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%)}
