@@ -49,7 +49,7 @@ async function add(d,files){const fs=[...files].filter(f=>f.size),r=cur;if(!fs.l
  adding--;if(cur!==r)return;touch();say(no.length?`Not added: ${no.join(', ')}. Use JPG, PNG or WebP pictures. iPhone HEIC files must be saved as JPG first.`:lost?'Some pictures could not be stored. They stay in this window only, so finish the report before you close it.':'',true);paint()}
 
 /* ---------- checking ---------- */
-function check(){errs={};const e=(k,t)=>{errs[k]??=t},r=cur;if(!r.co.name.trim())e('co.name','Please fill in: company name');for(const[k,l]of HEAD)if(k!=='model'&&!String(r[k]).trim())e(k,'Please fill in: '+l.toLowerCase());
+function check(){errs={};const e=(k,t)=>{errs[k]??=t},r=cur;if(!r.co.name.trim())e('co.name','Please fill in: company name');for(const[k,l]of HEAD)if(k!=='model'&&!String(r[k]).trim())e(k,'Please fill in: '+l.replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase()));
  if(r.start&&r.end&&r.end<r.start)e('end','The completed date is before the start date');if(!r.purpose.raw.trim())e('purpose','Please describe the purpose of the visit');
  r.days.forEach((d,i)=>{if(!d.date)e(`${i}.date`,'Please choose the date');else if(r.start&&d.date<r.start||r.end&&d.date>r.end)e(`${i}.date`,'This date is outside the start and completed dates');
   for(const[k,l]of[['labour','labour'],['travel','travel']]){const v=String(d[k]).trim();if(!v)e(`${i}.${k}`,`Enter the ${l} hours, or 0`);else if(!/^\d+([.,]\d+)?$/.test(v)||num(v)>24)e(`${i}.${k}`,'Enter hours from 0 to 24')}if(!d.detail.raw.trim())e(`${i}.detail`,'Please describe the work of this day')});return!Object.keys(errs).length}
