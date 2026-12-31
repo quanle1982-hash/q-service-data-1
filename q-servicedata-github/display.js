@@ -1,10 +1,10 @@
 /* Display settings: theme, font, text size and animation. Kept in this browser only, so each person has their own. */
 {
-const R=document.documentElement,KEY='q.display',DEF={v:2,look:'auto',font:'inter',size:'auto',motion:'auto'};
-const LOOK=[['auto','Clean blue'],['light','Steel light'],['dark','Steel dark'],['ocean','Ocean'],['forest','Forest'],['midnight','Midnight'],['contrast','High contrast']];
-const FONT=[['inter','Inter','Inter','"Inter Tight",Inter'],['montserrat','Montserrat','Montserrat'],['poppins','Poppins','Poppins,"Be Vietnam Pro"'],['aptos','Aptos','Aptos,"Aptos Display",Calibri,Carlito'],['vietnam','Be Vietnam Pro','"Be Vietnam Pro"'],['roboto','Roboto','Roboto'],['open','Open Sans','"Open Sans"'],['nunito','Nunito Sans','"Nunito Sans"'],['plex','IBM Plex Sans','"IBM Plex Sans"'],['segoe','Segoe UI','"Segoe UI"'],['calibri','Calibri','Calibri,Carlito'],['arial','Arial','Arial,Helvetica'],['serif','Source Serif','"Source Serif 4"'],['system','Device font','system-ui']];
+const R=document.documentElement,KEY='q.display',DEF={v:3,look:'ocean',font:'vietnam',size:'auto',motion:'auto'};
+const LOOK=[['ocean','Ocean'],['auto','Clean blue'],['light','Steel light'],['dark','Steel dark'],['forest','Forest'],['midnight','Midnight'],['contrast','High contrast']];
+const FONT=[['vietnam','Be Vietnam Pro','"Be Vietnam Pro"'],['inter','Inter','Inter','"Inter Tight",Inter'],['montserrat','Montserrat','Montserrat'],['poppins','Poppins','Poppins,"Be Vietnam Pro"'],['aptos','Aptos','Aptos,"Aptos Display",Calibri,Carlito'],['roboto','Roboto','Roboto'],['open','Open Sans','"Open Sans"'],['nunito','Nunito Sans','"Nunito Sans"'],['plex','IBM Plex Sans','"IBM Plex Sans"'],['segoe','Segoe UI','"Segoe UI"'],['calibri','Calibri','Calibri,Carlito'],['arial','Arial','Arial,Helvetica'],['serif','Source Serif','"Source Serif 4"'],['system','Device font','system-ui']];
 /* Poppins has no Vietnamese accents, so those letters come from Be Vietnam Pro, which looks similar */
-const URLS={poppins:'Poppins',montserrat:'Montserrat',open:'Open+Sans',nunito:'Nunito+Sans',vietnam:'Be+Vietnam+Pro',roboto:'Roboto',plex:'IBM+Plex+Sans',serif:'Source+Serif+4'};
+const URLS={inter:'Inter+Tight:wght@500;600;700&family=Inter',poppins:'Poppins',montserrat:'Montserrat',open:'Open+Sans',nunito:'Nunito+Sans',vietnam:'Be+Vietnam+Pro',roboto:'Roboto',plex:'IBM+Plex+Sans',serif:'Source+Serif+4'};
 /* Microsoft fonts cannot be loaded from the web: they show only where Windows or Office has installed them */
 const LOCAL={aptos:'Aptos',segoe:'Segoe UI',calibri:'Calibri',arial:'Arial'},has=n=>{const x=document.createElement('canvas').getContext('2d'),w=f=>{x.font='72px '+f;return x.measureText('mmmQgili0189').width};return['monospace','serif'].some(f=>w(`"${n}",${f}`)!==w(f))};
 /* Automatic follows the screen width: 16 px on a phone or laptop, up to 19 px on a large monitor */
@@ -12,8 +12,8 @@ const SIZE=[['auto','Automatic','clamp(100%,calc(81.25% + .2vw),118.75%)'],['s',
 const MOVE=[['auto','Match device'],['on','On'],['off','Off']];
 const ALL={look:LOOK,font:FONT,size:SIZE,motion:MOVE},calm=matchMedia('(prefers-reduced-motion: reduce)');
 let s={...DEF};try{s={...DEF,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
-/* Version 2 brought the Clean blue look: everyone starts with it once, and can choose another theme again */
-try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.v!==2){s.look='auto';s.v=2;localStorage.setItem(KEY,JSON.stringify(s))}}catch{}
+/* Version 3 made Ocean with Be Vietnam Pro the standard: everyone starts with it once, and can choose another theme or font again */
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.v!==DEF.v){s.look=DEF.look;s.font=DEF.font;s.v=DEF.v;localStorage.setItem(KEY,JSON.stringify(s))}}catch{}
 for(const k in ALL)if(!ALL[k].some(x=>x[0]===s[k]))s[k]=DEF[k];
 const load=k=>{if(!URLS[k]||document.getElementById('f-'+k))return;const l=document.createElement('link');l.id='f-'+k;l.rel='stylesheet';l.href=`https://fonts.googleapis.com/css2?family=${URLS[k]}:wght@400;500;600;700&display=swap`;document.head.append(l)};
 const stack=f=>[f[2],f[3]||f[2]].map(x=>x+(f[0]==='serif'?',Georgia,serif':',system-ui,sans-serif'));
