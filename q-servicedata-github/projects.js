@@ -31,7 +31,7 @@ const SEC=[['report','Service reports'],['quote','Quotations'],['picture','Pictu
 
 app.querySelector('.top').insertAdjacentHTML('afterend','<main id="q-out"></main>');const side=$('q-side');
 const out=$('q-out');
-const group=v=>['main','docs'].includes(v)?v:['chome','customer','cform'].includes(v)?'customers':'projects',START={main:'main',projects:'home',customers:'chome',docs:'docs'},mem={};
+const group=v=>['main','docs','report'].includes(v)?v:['chome','customer','cform'].includes(v)?'customers':'projects',START={main:'main',projects:'home',customers:'chome',docs:'docs',report:'report'},mem={};
 const keep=()=>{const{view,key,hit,q,miss,hk}=V;mem[group(view)]={view,key,hit,q,miss,hk}};
 function mark(t){app.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));slide()}
 const unsel=()=>{V.sel.eq.clear();V.sel.doc.clear();V.askdel=false};
@@ -63,7 +63,7 @@ function go(view,o={}){if(view!==V.view)unsel();if(group(view)!==group(V.view)){
 
 /* ---------- animation ----------
    Plays when a page or the dashboard opens. A redraw in the middle (new data arriving) continues from the same moment instead of starting again. */
-let t0=0,b0=0,shown=false;const LAST=1100,ORD=['main','projects','customers','docs'];let from='main';moving=()=>document.documentElement.dataset.motion!=='off';
+let t0=0,b0=0,shown=false;const LAST=1100,ORD=['main','projects','customers','docs','report'];let from='main';moving=()=>document.documentElement.dataset.motion!=='off';
 function play(el,at){
  const e=Date.now()-at;clearTimeout(el.tm);if(!moving()||e>=LAST)return el.classList.remove('enter');
  el.style.setProperty('--e',-e+'ms');const step=(s,a,b,max)=>el.querySelectorAll(s).forEach((x,i)=>i<=max&&x.style.setProperty('--d',a+i*b+'ms'));
@@ -73,7 +73,7 @@ function play(el,at){
  if(ns.length){const f=()=>{const k=Math.min(1,(Date.now()-at)/800),v=1-(1-k)**3;ns.forEach(([x,n])=>x.textContent=Math.round(n*v));if(k<1&&ns[0][0].isConnected)requestAnimationFrame(f)};requestAnimationFrame(f)}}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.id==='q-ren'){e.stopPropagation();out.querySelector('[data-renx]')?.click()}},true);
 addEventListener('q-open',()=>{t0=Date.now();draw()});
-addEventListener('q-display',e=>{if(e.detail==='motion'||!e.detail){t0=Date.now();if(V.sn)b0=t0;if(!['form','cform','import'].includes(V.view))draw()}});
+addEventListener('q-display',e=>{if(e.detail==='motion'||!e.detail){t0=Date.now();if(V.sn)b0=t0;if(!['form','cform','import','report'].includes(V.view))draw()}});
 /* The dark marker behind the open tab slides to the next one */
 const bar=app.querySelector('.q-tabs'),pill=document.createElement('i');pill.className='q-pill';bar.prepend(pill);
 const slide=()=>{const b=bar.querySelector('[aria-selected=true]');if(b?.offsetWidth){pill.style.cssText=`transform:translateY(${b.offsetTop}px);height:${b.offsetHeight}px`}};
@@ -401,14 +401,14 @@ function draw(){
  const c=V.view==='customer'&&customer(V.key);
  if(V.view==='customer'&&!c&&ready&&cready){V.view='chome';say('That customer is no longer saved.')}
  if(V.view==='form'&&!form||V.view==='import'&&!imp)V.view='home';if(V.view==='cform'&&!cform)V.view='chome';
- out.classList.toggle('wide',V.view==='home');out.innerHTML=V.view==='main'?main():V.view==='docs'?docsPage():group(V.view)==='customers'?V.view==='cform'?ceditor():c?cdash(c):chome():V.view==='form'?editor():V.view==='import'?importer():p?dash(p):home();if(ready&&!shown){shown=true;t0=Date.now()}{const g=group(V.view),a=ORD.indexOf(from),b=ORD.indexOf(g);if(a!==b)out.dataset.way=b>a?'next':'back';else if(Date.now()-t0<40)out.dataset.way=['project','customer','form','cform','import'].includes(V.view)?'in':'up';from=g}{const k=V.view+V.key,w=out.querySelector('.q-tw');if(w&&at0&&k===atKey){w.scrollLeft=at0[0];w.scrollTop=at0[1]}atKey=k;if(V.view==='home'||V.view==='docs')paintSel(V.view==='docs'?'doc':'eq')}fit();menuSync();play(out,t0);pop();if(admin&&!V.sn&&c&&!c.sample){const a=cdocs(c.key);previews([...logosOf(c.key).slice(0,1),...a.filter(isPic).slice(0,V.call===c.key?1e4:24)])}}
+ out.classList.toggle('wide',V.view==='home');out.innerHTML=V.view==='report'?'<div id="q-rep"></div>':V.view==='main'?main():V.view==='docs'?docsPage():group(V.view)==='customers'?V.view==='cform'?ceditor():c?cdash(c):chome():V.view==='form'?editor():V.view==='import'?importer():p?dash(p):home();if(V.view==='report')self.QReport?.mount($('q-rep'));if(ready&&!shown){shown=true;t0=Date.now()}{const g=group(V.view),a=ORD.indexOf(from),b=ORD.indexOf(g);if(a!==b)out.dataset.way=b>a?'next':'back';else if(Date.now()-t0<40)out.dataset.way=['project','customer','form','cform','import'].includes(V.view)?'in':'up';from=g}{const k=V.view+V.key,w=out.querySelector('.q-tw');if(w&&at0&&k===atKey){w.scrollLeft=at0[0];w.scrollTop=at0[1]}atKey=k;if(V.view==='home'||V.view==='docs')paintSel(V.view==='docs'?'doc':'eq')}fit();menuSync();play(out,t0);pop();if(admin&&!V.sn&&c&&!c.sample){const a=cdocs(c.key);previews([...logosOf(c.key).slice(0,1),...a.filter(isPic).slice(0,V.call===c.key?1e4:24)])}}
 /* A redraw would lose the file being chosen, or close an open list, so it waits */
 let hold=0,late=0;const free=()=>{if(hold){hold=0;setTimeout(()=>refresh(),0)}};
 document.addEventListener('click',e=>{if(e.target.matches?.('input[type=file]'))hold=Date.now()+18e4},true);
 document.addEventListener('focusin',e=>{if(e.target.matches?.('#q-out select,#q-pop select'))hold=Date.now()+15e3});
 for(const t of['change','cancel','focusout'])document.addEventListener(t,e=>{if(t==='focusout'?e.target.matches?.('select'):e.target.matches?.('input[type=file],select'))free()});
 let press=0;document.addEventListener('pointerdown',()=>{press=Date.now()},true);for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>setTimeout(()=>{press=0},60),true);
-const refresh=()=>{if(press&&Date.now()-press<1500){clearTimeout(late);late=setTimeout(()=>refresh(),250);return}if(hold>Date.now()){clearTimeout(late);late=setTimeout(()=>refresh(),hold-Date.now()+50);return}hold=0;if(scanning){if(Date.now()-drawn<15000)return;drawn=Date.now()}if(busy||['form','import','cform'].includes(V.view))return;const a=document.activeElement,s=a&&a.matches('#q-search,#q-ren,#q-dt,#q-dir,#q-sure,[data-m]')?[a.value,a.selectionStart,a.id]:null;draw();if(s){const i=$(s[2]);if(i){i.value=s[0];i.focus();i.setSelectionRange(s[1],s[1])}}};
+const refresh=()=>{if(press&&Date.now()-press<1500){clearTimeout(late);late=setTimeout(()=>refresh(),250);return}if(hold>Date.now()){clearTimeout(late);late=setTimeout(()=>refresh(),hold-Date.now()+50);return}hold=0;if(scanning){if(Date.now()-drawn<15000)return;drawn=Date.now()}if(busy||['form','import','cform','report'].includes(V.view))return;const a=document.activeElement,s=a&&a.matches('#q-search,#q-ren,#q-dt,#q-dir,#q-sure,[data-m]')?[a.value,a.selectionStart,a.id]:null;draw();if(s){const i=$(s[2]);if(i){i.value=s[0];i.focus();i.setSelectionRange(s[1],s[1])}}};
 
 /* ---------- actions ---------- */
 function hfind(q,k){if(!q)return $('q-m-'+k).focus();if(V.sn){V.sn=null;box.close()}V.m={[k]:q};setM();if(k==='s'&&ready&&q){const x=lookup(q,'s'),p=x.show[0],m=p?.machines.find(m=>clean(m.serial)===x.c)||(p&&p.machines.filter(m=>clean(m.serial).includes(x.c)).length===1?p.machines.find(m=>clean(m.serial).includes(x.c)):null);if(m){go('main',{q:'',hk:k});openPop(p.key,m.serial);return QMenu.collapse('pop')}}go('main',{q,hk:k});QMenu.collapse('res')}
@@ -439,22 +439,34 @@ function fillIn(now,d,kind){
  if(kind==='projects'){const o=now||{machines:{}},m={};for(const[k,x]of Object.entries(d.machines||{})){if(!x||x.removed||!clean(x.serial)||clean(x.serial)!==k)continue;const cur=o.machines?.[k],n={};for(const[f]of F)if(x[f]&&(!cur||cur.removed||!cur[f]))n[f]=String(x[f]).slice(0,200);if(!cur||cur.removed)n.removed=false;if(Object.keys(n).length)m[k]=n}
   return{...(now?{}:{project:String(d.project||'').slice(0,60),customer:'',created:ahead(0)}),...(d.customer&&!o.customer?{customer:String(d.customer).slice(0,120)}:{}),machines:m}}
  const o=now||{},n={};for(const k of CF)if(d[k]&&!o[k])n[k]=String(d[k]).slice(0,1000);const have=new Set((o.contacts||[]).map(x=>JSON.stringify(KF.map(k=>T(x[k])))));const add=(Array.isArray(d.contacts)?d.contacts:[]).slice(0,60).map(x=>Object.fromEntries(KF.map(k=>[k,String(x?.[k]||'').slice(0,120)]))).filter(x=>KF.some(k=>x[k])&&!have.has(JSON.stringify(KF.map(k=>T(x[k])))));if(add.length)n.contacts=[...(o.contacts||[]),...add];return n}
-const safeFile=d=>({project:String(d.project||'').slice(0,60),customer:String(d.customer||'').slice(0,130),serial:String(d.serial||'').slice(0,100),section:DSEC.some(([k])=>k===d.section)?d.section:'other',name:String(d.name||'File').slice(0,200),asset:/^[\w-]{1,100}$/.test(d.asset||'')?d.asset:'',at:/^\d{4}-\d\d-\d\d$/.test(d.at||'')?d.at:ahead(0),ts:+d.ts||0});
+const safeFile=d=>({project:String(d.project||'').slice(0,60),customer:String(d.customer||'').slice(0,130),serial:String(d.serial||'').slice(0,100),section:DSEC.some(([k])=>k===d.section)?d.section:'other',name:String(d.name||'File').slice(0,200),asset:/^[\w-]{1,100}$/.test(d.asset||'')?d.asset:'',...(/^r[a-z0-9]{5,24}$/.test(d.rep||'')?{rep:d.rep}:{}),at:/^\d{4}-\d\d-\d\d$/.test(d.at||'')?d.at:ahead(0),ts:+d.ts||0});
 const PATH=/^(projects|customers|files)\/([^\/]{1,200})$/;
+/* files/<id>.rep names the report a PDF was made from. When it is saved again, the newest PDF stays and the older ones go to the Drive trash.
+   by is written by the admin's app only, so a person's new PDF can replace nothing but that person's own report. */
+const repKey=f=>f.section==='report'&&f.rep?(f.by||'')+'/'+f.rep:'';
+function oldReports(l){const top=new Map();for(const f of l){const k=repKey(f);if(k&&!(top.get(k)?.ts>=f.ts))top.set(k,f)}return top.size?l.filter(f=>repKey(f)&&top.get(repKey(f))!==f):[]}
+let pruning=false,pruneT=0;const tried=new Set();
+async function dropOld(){let kept=0;for(const f of oldReports(files)){if(tried.has(f.id)||f.drive&&!mcp||f.asset&&files.some(x=>x!==f&&(x.asset===f.asset||x.thumb===f.asset)))continue;tried.add(f.id);try{if(await dropFile(f.id,true))kept++}catch{kept++}}return kept}
+async function prune(){clearTimeout(pruneT);if(!admin||pruning||!oldReports(files).some(f=>!tried.has(f.id)))return;if(busy||scanning||syncing||!cfgReady||!fready){pruneT=setTimeout(prune,5000);return}pruning=true;const n=files.length;try{await dropOld()}finally{pruning=false}if(files.length<n){touch();refresh()}}
 function rebuild(){const P=new Map(base.p),C=new Map(base.c),X=[...(scanning?files:base.f)];
- for(const it of pend){const[,kind,k]=PATH.exec(it.path)||[];if(!kind)continue;if(kind==='files'){if(!X.some(f=>f.id===k))X.push({...safeFile(it.data),id:k})}
+ for(const it of pend){const[,kind,k]=PATH.exec(it.path)||[];if(!kind)continue;if(kind==='files'){if(!X.some(f=>f.id===k))X.push({...safeFile(it.data),id:k,by:me})}
   else if(kind==='projects'){const o=P.get(k),n=fillIn(o&&{customer:o.customer,machines:o.raw},it.data,kind),m={...(o?.raw||{})};for(const s in n.machines)m[s]={...(m[s]||{}),...n.machines[s]};P.set(k,shape(k,{project:o?.project||n.project,customer:n.customer||o?.customer||'',machines:m}))}
   else{const o=C.get(k);C.set(k,cshape(k,{...(o||{}),...fillIn(o,it.data,kind)}))}}
- projects=P;customers=C;files=X}
+ projects=P;customers=C;const old=admin?[]:oldReports(X);files=old.length?X.filter(f=>!old.includes(f)):X}
 /* The admin's window: checks what approved people added and moves it into the shared data */
+/* Some people may not upload a PDF. Theirs comes in a few pieces through their own inbox, and the admin's window puts it together */
+const PART=250000;
+async function sendParts(row,f){const t=await b64(f),n=Math.ceil(t.length/PART),id='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);if(n>6)throw Error('This report is too large to save. Remove some pictures, or download the PDF instead.');for(let i=0;i<n;i++)await put(()=>db.doc(`inbox/${me}/items/${id}_${i}`).set({op:'part',data:t.slice(i*PART,(i+1)*PART),ts:Date.now()}));await inbox('set','files/'+id,{...row,parts:n});return{id}}
+const partIds=(uid,k,n)=>/^u[a-z0-9]{8,30}$/.test(k)&&n>0&&n<=6?Array.from({length:n},(_,i)=>`inbox/${uid}/items/${k}_${i}`):[];
+async function joinParts(ids){if(!ids.length||!assets)return'';const t=(await Promise.all(ids.map(async p=>{const s=await db.doc(p).get();return s.exists?String(s.data().data||''):''}))).join('');if(!/^JVBERi[A-Za-z0-9+/]+={0,2}$/.test(t))return'';return(await assets.upload(new Blob([Uint8Array.from(atob(t),c=>c.charCodeAt(0))],{type:'application/pdf'}))).id}
 let taking=Promise.resolve();const seenIn=new Set();
-const take=(uid,id,it)=>{const k0=uid+'/'+id;if(seenIn.has(k0))return;seenIn.add(k0);taking=taking.then(async()=>{const[,kind,k]=PATH.exec(it?.path||'')||[];
+const take=(uid,id,it)=>{const k0=uid+'/'+id;if(it?.op==='part'||seenIn.has(k0))return;seenIn.add(k0);taking=taking.then(async()=>{const[,kind,k]=PATH.exec(it?.path||'')||[];
   if(kind&&it.data){const ref=db.doc(`${kind}/${k}`),s=await ref.get(),now=s.exists?structuredClone(s.data()):null;
-   if(kind==='files'){const f=safeFile(it.data);if(!now&&f.asset&&(f.project||f.customer))await put(()=>ref.set({...f,by:uid}))}
+   if(kind==='files'){const f=safeFile(it.data),ids=!now&&!f.asset&&f.rep?partIds(uid,k,+it.data.parts||0):[];if(ids.length){if(!assets)throw Error('wait');f.asset=await joinParts(ids);for(const p of ids)await db.doc(p).delete().catch(()=>{})}if(!now&&f.asset&&(f.project||f.customer))await put(()=>ref.set({...f,by:uid}))}
    else if(kind==='projects'?k===clean(it.data.project||now?.project||k)&&k!=='SAMPLE':k===ckey(it.data.name||now?.name||'')||now){
     if(kind==='projects'&&it.data.machines){const own=new Map([...projects.values()].flatMap(p=>p.machines.map(m=>[clean(m.serial),p.key])));for(const s of Object.keys(it.data.machines))if(own.has(s)&&own.get(s)!==k)delete it.data.machines[s]}
     const n=fillIn(now,it.data,kind);if(now){if(Object.keys(n).some(x=>x!=='machines')||Object.keys(n.machines||{}).length)await put(()=>ref.update(n))}else await put(()=>ref.set(kind==='customers'?{...Object.fromEntries(CF.map(x=>[x,''])),contacts:[],...n}:n))}}
-  await put(()=>db.doc(`inbox/${uid}/items/${id}`).delete())}).catch(()=>{seenIn.delete(k0)})};
+  await put(()=>db.doc(`inbox/${uid}/items/${id}`).delete())}).catch(()=>{seenIn.delete(k0);setTimeout(()=>take(uid,id,it),20000)})};
 const inOpen=new Set();const watchInbox=ids=>{for(const uid of ids)if(!inOpen.has(uid)){inOpen.add(uid);db.collection(`inbox/${uid}/items`).onSnapshot(s=>{if(!admin||!approvedNow.has(uid))return;for(const x of[...s.docs].sort((a,b)=>(a.data().ts||0)-(b.data().ts||0)))take(uid,x.id,structuredClone(x.data()))},()=>inOpen.delete(uid))}};let approvedNow=new Set();
 async function save(){
  const err=t=>$('q-err').textContent=t,name=form.project.trim(),key=clean(name);
@@ -660,7 +672,10 @@ async function keepFile(row,f){
 /* One Drive job at a time, so two uploads never make the same folder twice */
 const inLine=fn=>{const p=queue.then(fn);queue=p.catch(()=>{});return p};
 const partsOf=f=>{const o=downer(f);return[safe(o.c||'No customer'),f.project?'Project '+safe(o.p?.project||f.project):'General',...(f.serial?['Serial '+safe(f.serial)]:[]),safe(dname(f))]};
-const toDrive=(row,blob)=>inLine(async()=>{const parts=partsOf(row),parentId=await folderId(parts,{c:ckey(downer(row).c||''),p:row.project||'',s:clean(row.serial)}),f=await sendFile(row.name,parentId,blob.type||'application/octet-stream',blob);if(!f.id)throw Error('Google Drive did not confirm the file.');mine.add(f.id);return{drive:f.id,url:f.viewUrl||'',folder:[dirName().split('/').pop(),...parts].join('/')}});
+/* Finished service reports all go to this one folder: My Drive/Q-Servicedata/Service report. If it was deleted, they go to the customer's folder instead */
+const REPORTS='1noxd_oSyR4OKq6Hs6Nvil4hV7F-RXR1c';
+const toDrive=(row,blob)=>inLine(async()=>{if(row.rep&&row.section==='report'&&await alive(REPORTS)){const f=await sendFile(row.name,REPORTS,blob.type||'application/pdf',blob);if(!f.id)throw Error('Google Drive did not confirm the file.');mine.add(f.id);return{drive:f.id,url:f.viewUrl||'',folder:'Q-Servicedata/Service report'}}
+ const parts=partsOf(row),parentId=await folderId(parts,{c:ckey(downer(row).c||''),p:row.project||'',s:clean(row.serial)}),f=await sendFile(row.name,parentId,blob.type||'application/octet-stream',blob);if(!f.id)throw Error('Google Drive did not confirm the file.');mine.add(f.id);return{drive:f.id,url:f.viewUrl||'',folder:[dirName().split('/').pop(),...parts].join('/')}});
 function lapCard(){
  const a=(u,l)=>/^https:\/\//.test(u||'')?`<a class="q-btn" href="${esc(u)}" target="_blank" rel="noopener">${l}</a>`:'';
  const gone=lap.gone?.length?`<div class="q-msg bad" style="margin-top:14px">${lap.gone.length} equipment ${lap.gone.length===1?'was':'were'} removed from the master file: ${esc(lap.gone.slice(0,5).map(x=>x.serial).join(', '))}${lap.gone.length>5?' and more':''}. Delete from the app too?<div class="q-row" style="margin-top:10px"><button type="button" class="q-btn red" data-gonedel>Delete from the app</button><button type="button" class="q-btn" data-gonekeep>Keep and put back</button></div></div>`:'';
@@ -962,10 +977,27 @@ const maybe=()=>{if(mcp&&!busy&&!syncing&&!scanning&&!lap.halt&&!lap.gone&&ready
 const look=()=>{if(mcp&&(cfg.master||cfg.root)&&!lap.halt&&!syncing&&!busy&&document.visibilityState==='visible')sync(false,true)};
 setInterval(look,30000);document.addEventListener('visibilitychange',look);
 
+/* ---------- for the Generate service report tab (report.js) ---------- */
+self.QData={
+ /* Lets one person view and download the finished reports in Google Drive. Only the admin's window can do this */
+ async unshare(email){if(!admin||!mcp)throw Error('Google Drive is not connected.');await gd('unshare_file',{fileId:REPORTS,emailAddress:email})},
+ async share(email){if(!admin||!mcp)throw Error('Google Drive is not connected. Press Connect Google Drive, then Share folder.');try{await gd('share_file',{fileId:REPORTS,emailAddress:email,role:'reader'})}catch(e){throw Error(e?.code==='tool_error'?'Google Drive did not allow this: '+(e.message||''):NEED[e?.code]||'Google Drive did not answer.')}},
+ list:()=>({customers:[...allCust().values()].map(c=>c.name).sort(coll0.compare),machines:[...projects.values()].flatMap(p=>p.machines.map(m=>({project:p.project,customer:p.customer,serial:m.serial,model:m.model||''})))}),
+ /* Files a finished report under its serial number, project or customer, like a normal upload. Returns the text to show */
+ async save(f,to){if(blocked())throw Error(blocked());if(!ready||!cready||!db)throw Error(down||'The saved data is still loading. Please try again in a moment.');for(let i=0;busy&&i<60;i++)await nap(500);if(busy)throw Error('The app is saving something else. Please try again in a moment.');
+  const p=ownerOf(to.serial)||projects.get(clean(to.project)),ck=ckey(to.customer);if(!p&&!ck)throw Error('Enter the customer name first.');
+  if(files.some(x=>x.name===f.name&&x.section==='report'&&x.rep!==to.rep&&(p?x.project===p.key:x.customer===ck)))f=new File([f],f.name.replace(/\.pdf$/,` ${clock(Date.now()).replace(':','')}.pdf`),{type:f.type});
+  const m=p?.machines.find(m=>clean(m.serial)===clean(to.serial)),row={project:p?.key||'',customer:p?'':ck,serial:m?.serial||'',section:'report',name:f.name.slice(0,200),asset:'',rep:to.rep,at:ahead(0),ts:Date.now()},again=files.some(x=>x.rep===to.rep&&(x.by||'')===(admin?'':me));let kept=0;busy=true;
+  try{if(mcp){if(!cfgReady)throw Error('The saved data is still loading. Please try again in a moment.');Object.assign(row,await keepFile(row,f))}else{const a=await Promise.resolve(assets?.upload(f)).catch(()=>null);if(a)row.asset=a.id;else if(admin)throw Error('Files cannot be saved here. Download the PDF instead.')}const r=await put(()=>admin||row.asset?addFile(row):sendParts(row,f));if(!files.some(x=>x.id===r.id))files=[...files,{...row,id:r.id,...(admin?{}:{by:me})}];if(admin&&again)kept=await dropOld()}
+  catch(e){throw Error(NEED[e?.code]||'Not saved. '+why(e))}finally{busy=false}touch();
+  const place=m?'serial number '+m.serial:p?'project '+p.project:'customer '+to.customer,swap=!again?'':kept?' The earlier PDF could not be moved to the Drive trash. Please check your Drive folder.':' It replaced the earlier PDF.';
+  if(!admin)return`Saved in Documents under ${place}. It goes to the Service report folder in Google Drive when the admin opens the app.${again?' It then replaces the earlier PDF.':''}`;
+  return`Saved in Documents under ${place}${row.drive?row.folder.endsWith('/Service report')?', and in Google Drive in the folder Service report':', and in Google Drive in '+row.folder:''}.${row.big?' It is too large for Google Drive, so it stays in the app only.':!row.drive?' It goes to the Service report folder when you connect Google Drive.':''}${swap}`}};
+
 /* ---------- start ---------- */
 const hot=self.claude?.hot;
-hot?.snapshot?.(()=>({V:{...V},form:busy?null:form,cform:busy?null:cform}));
-const start=d=>{if(d?.V){Object.assign(V,d.V);form=d.form||null;cform=d.cform||null;if(V.view==='import')V.view='home';mark(group(V.view))}draw()};
+hot?.snapshot?.(()=>({V:{...V},form:busy?null:form,cform:busy?null:cform,rep:self.QReport?.state()}));
+const start=d=>{if(d?.V){Object.assign(V,d.V);form=d.form||null;cform=d.cform||null;self.QReport?.restore(d.rep);if(V.view==='import')V.view='home';mark(group(V.view))}draw()};
 draw();if(hot?.ready)hot.ready(start);else if(hot?.data)start(hot.data);
 (async()=>{
  const use=n=>Promise.resolve(self.claude?.use?.(n)).catch(()=>null);
@@ -973,7 +1005,7 @@ draw();if(hot?.ready)hot.ready(start);else if(hot?.data)start(hot.data);
  const who=await QAccess.ready;admin=who.admin;me=who.id||'';db=who.db;
  use('assets').then(a=>{assets=a||null;if(a)refresh()});
  /* Only the admin's window talks to Google Drive, because the folder is in the admin's Drive */
- if(admin)use('mcp').then(m=>{mcp=m||null;refresh();maybe();look()});
+ if(admin)use('mcp').then(m=>{mcp=m||null;refresh();maybe();look();prune()});
  const slow=setTimeout(()=>{if(!ready){down='Saved projects cannot be reached yet. Check your connection; this page keeps trying.';refresh()}},15000);
  if(!db){clearTimeout(slow);down='Saved projects cannot be reached. Please reload the page.';return refresh()}
  const lost=e=>{clearTimeout(slow);ready=false;down='Saved projects cannot be loaded. '+why(e);refresh()};
@@ -981,7 +1013,7 @@ draw();if(hot?.ready)hot.ready(start);else if(hot?.data)start(hot.data);
  db.collection('settings').onSnapshot(s=>{const c=s.docs.find(x=>x.id==='drive');if(!syncing&&c)cfg=structuredClone(c.data());const tr=s.docs.find(x=>x.id==='tree');if(!syncing&&tr)tree={...structuredClone(NOTREE),...structuredClone(tr.data())};const f=s.docs.find(x=>x.id==='pfiles');if(!syncing)pf=f?structuredClone(f.data()):{};if(!s.metadata.fromCache)pfReady=true;if(!s.metadata.fromCache&&!cfgReady){cfgReady=true;maybe();look()}refresh()},()=>{});
  db.collection('customers').onSnapshot(s=>{base.c=new Map(s.docs.map(x=>[x.id,cshape(x.id,x.data())]));rebuild();if(!s.metadata.fromCache)cready=true;maybe();refresh()},lost);
  /* While a scan links thousands of files, the page is brought up to date every few seconds, not after each file */
- let fs0=null,fT=0,fAt=0,off=null;const takeF=()=>{fT=0;fAt=Date.now();const s=fs0;base.f=s.docs.map(x=>({...x.data(),id:x.id}));rebuild();if(!s.metadata.fromCache)fready=true;maybe();refresh()};
+ let fs0=null,fT=0,fAt=0,off=null;const takeF=()=>{fT=0;fAt=Date.now();const s=fs0;base.f=s.docs.map(x=>({...x.data(),id:x.id}));rebuild();if(!s.metadata.fromCache)fready=true;maybe();prune();refresh()};
  const watchF=()=>{off=db.collection('files').onSnapshot(s=>{fs0=s;if(!scanning){clearTimeout(fT);return takeF()}if(!fT)fT=setTimeout(takeF,Math.max(0,6000-(Date.now()-fAt)))},()=>{})};
  pauseF=()=>{if(typeof off==='function'){try{off()}catch{}off=null}clearTimeout(fT);fT=0};flushF=()=>{base.f=files;if(!off)watchF();else if(fT){clearTimeout(fT);takeF()}};watchF();
  if(admin)QAccess.onMembers(ids=>{approvedNow=new Set(ids);watchInbox(ids)});

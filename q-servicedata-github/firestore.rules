@@ -44,15 +44,21 @@ service cloud.firestore {
       allow update, delete: if admin();
     }
 
+    // Service reports that a person is still writing. Nobody else can read them, not even the admin in the app.
+    match /data/users/{id}/lists/reports/{r} {
+      allow read, write: if me(id) && (admin() || approved());
+    }
+
     // Logos, previews and files that are kept in the app. Nobody can replace a file; only the admin deletes.
+    // One exception: a person may delete the pictures of their own report drafts.
     match /blobs/{id} {
       allow read: if admin() || approved();
       allow create: if (admin() || approved()) && request.resource.data.by == request.auth.uid;
-      allow delete: if admin();
+      allow delete: if admin() || (approved() && resource.data.by == request.auth.uid && resource.data.kind == 'draft');
       match /parts/{n} {
         allow read: if admin() || approved();
         allow create: if (admin() || approved()) && request.resource.data.by == request.auth.uid;
-        allow delete: if admin();
+        allow delete: if admin() || (approved() && resource.data.by == request.auth.uid && resource.data.kind == 'draft');
       }
     }
   }

@@ -48,6 +48,12 @@ These values are not passwords. The rules from step 2 protect the data.
 2. You must see "Request access" and no data.
 3. Approve it as admin (Settings > Users). It can then search, add and upload, but has no delete buttons.
 
+## Service reports
+- **Generate service report** makes a PDF from visit notes and photos. Drafts are private to the person who writes them.
+- Finished PDFs go to the Google Drive folder *Service report*. Its id is `REPORTS` in `projects.js` and `FOLDER` in `access.js`.
+- Approving a user also lets that person view this folder; removing the user stops it. Google Drive must be connected at that moment.
+- After every update, publish `firestore.rules` again (step 2.4), or drafts cannot be saved.
+
 ## Good to know
 - The Google Drive connection lasts about one hour. Click **Connect Google Drive** again when the button shows. The rest of the app keeps working.
 - The free Firebase plan allows 50,000 reads and 20,000 writes a day.
