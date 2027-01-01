@@ -59,7 +59,9 @@ const bpOf=c=>c.bp||[...new Set(c.projects.flatMap(p=>p.machines.map(m=>String(m
 /* One entry for each plant: the saved details and the machines there. The last one, without a name, holds what has no plant yet */
 function plantsOf(c){const m=new Map(),alt=new Map();for(const x of c.plants||[]){const k=clean(x.name);if(m.has(k))continue;m.set(k,{...x,key:k,saved:true,own:false,rows:[]})}
  for(const x of m.values())for(const n of x.also.split(',')){const k=clean(n);if(k&&!m.has(k)&&!alt.has(k))alt.set(k,x.key)}
- const rest={key:'',name:'',rows:[]};for(const p of c.projects)for(const e of p.machines.length?p.machines:[null]){const n=String(e?.plant||'').trim(),k0=clean(n),k=alt.get(k0)||k0;if(!k){rest.rows.push([p,e]);continue}if(!m.has(k))m.set(k,{...Object.fromEntries(PF.map(f=>[f,''])),name:n,key:k,rows:[]});const o=m.get(k);if(k0===k)o.own=true;o.rows.push([p,e])}
+ /* A project without equipment that has the company name of a plant belongs to that plant */
+ const firm=p=>{const k=rawKey(p.project);return k.length>9&&[...m.values()].find(x=>x.address&&rawKey(x.address).startsWith(k))?.name||''};
+ const rest={key:'',name:'',rows:[]};for(const p of c.projects)for(const e of p.machines.length?p.machines:[null]){const n=String(e?e.plant||'':firm(p)).trim(),k0=clean(n),k=alt.get(k0)||k0;if(!k){rest.rows.push([p,e]);continue}if(!m.has(k))m.set(k,{...Object.fromEntries(PF.map(f=>[f,''])),name:n,key:k,rows:[]});const o=m.get(k);if(k0===k)o.own=true;o.rows.push([p,e])}
  const l=[...m.values()].sort((a,b)=>b.rows.length-a.rows.length||a.name.localeCompare(b.name));l.rest=rest;return l}
 const plantBp=x=>x.bp||[...new Set(x.rows.map(r=>String(r[1]?.bp||'').trim()).filter(Boolean))].sort().join(', ');
 const customer=k=>k==='_'?sampleCust:allCust().get(k);
@@ -971,6 +973,15 @@ const TAB=Math.random().toString(36).slice(2),WAIT=5*60000,clock=t=>new Date(t).
    The first time: what the Claude app has is taken over, empty cells there change nothing. Later: only what was changed there since the last time.
    Nothing is deleted here. settings/claude {id,stamp,eq,cu} is the state that was read last. Before the first time a backup is saved in the folder. */
 let clAt=0;
+/* One time, for the admin: a customer without any equipment whose name is the company name of another customer's plant (the plant address starts with it) is merged into that customer */
+let joinT=0;async function joinPlants(){
+ if(!admin||!db||!ready||!cready||!fready||!cfgReady||busy||scanning||syncing||form||cform||V.mg)return;clearInterval(joinT);
+ try{const ref=db.doc('settings/joined');if((await ref.get()).exists)return;const all=[...allCust().values()],todo=[];
+  for(const c of all){const k=rawKey(c.name);if(k.length<10||c.projects.some(p=>p.machines.length))continue;const to=all.filter(x=>x!==c&&x.projects.some(p=>p.machines.length)&&(x.plants||[]).some(y=>y.address&&rawKey(y.address).startsWith(k)));if(to.length===1)todo.push([c,to[0]])}
+  for(const[c,t]of todo)await mergeCust(c.key,t.key);await ref.set({n:todo.length,at:new Date().toISOString()});
+  if(todo.length){if(V.view==='customer'&&todo.some(x=>x[0].key===V.key))go('customer',{key:todo.find(x=>x[0].key===V.key)[1].key});else refresh();toast(`${todo.map(x=>x[0].name).join(', ')}: now part of ${todo[0][1].name}.`)}}
+ catch(e){joinT=setInterval(joinPlants,20000)}}
+joinT=setInterval(joinPlants,3000);
 async function fromClaude(force){
  if(!admin||!cfg.root||scanning||busy||!force&&Date.now()-clAt<3e5)return 0;clAt=Date.now();
  const f=((await gd('search_files',{query:`title = 'Q-Servicedata Master.xlsx' and parentId = ${quote(cfg.root)}`,pageSize:50})).files||[]).filter(x=>!x.mine&&x.id!==cfg.master&&!x.trashed).sort((a,b)=>String(b.modifiedTime).localeCompare(String(a.modifiedTime)))[0];if(!f)return 0;
