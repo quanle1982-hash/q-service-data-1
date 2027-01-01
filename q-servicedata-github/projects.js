@@ -1335,7 +1335,7 @@ self.QData={
  at:()=>V.sn?.serial||'',
  /* One machine with its documents, for the troubleshooting guide. own = filed under this serial number, the others belong to its project */
  machine(sn){const p=ownerOf(sn),m=p?.machines.find(m=>clean(m.serial)===clean(sn));if(!m)return null;const type=n=>({pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif'})[/\.(\w+)$/.exec(n)?.[1]?.toLowerCase()]||'';
-  return{serial:m.serial,model:m.model||'',alias:m.alias||'',customer:allCust().get(ckey(p.customer))?.name||p.customer||'',project:p.project,files:docsOf(p.key).filter(f=>f.drive&&!['nameplate','logo','picture'].includes(f.section)&&(!f.serial||clean(f.serial)===clean(sn))).map(f=>({id:f.drive,title:f.name,mimeType:type(f.name),fileSize:String(f.size||0),own:!!f.serial}))}},
+  return{serial:m.serial,model:m.model||'',alias:m.alias||'',customer:allCust().get(ckey(p.customer))?.name||p.customer||'',project:p.project,others:[...new Set(p.machines.filter(x=>x!==m).map(x=>x.model).filter(Boolean))].slice(0,20),files:docsOf(p.key).filter(f=>f.drive&&!['nameplate','logo','picture'].includes(f.section)&&(!f.serial||clean(f.serial)===clean(sn))).map(f=>({id:f.drive,title:f.name,mimeType:type(f.name),fileSize:String(f.size||0),own:!!f.serial}))}},
  key:n=>ckey(n),
  list:()=>({customers:[...allCust().values()].map(c=>c.name).sort(coll0.compare),machines:[...projects.values()].flatMap(p=>p.machines.map(m=>({project:p.project,customer:p.customer,serial:m.serial,model:m.model||''})))}),
  /* Saves the pictures of a report next to it, in the same folder of Service issue. Pictures that are there already are left alone. Returns how many are missing */
