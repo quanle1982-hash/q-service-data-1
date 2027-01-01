@@ -320,3 +320,7 @@ a.q-btn{text-decoration:none}
 #q-navt{position:fixed;z-index:99;left:50%;bottom:28px;transform:translate(-50%,20px);margin:0;padding:12px 18px;max-width:calc(100vw - 32px);border-radius:10px;background:var(--ink);color:var(--panel);box-shadow:0 8px 24px rgb(0 0 0/.3);opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s}#q-navt.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
 
 .q-key:has(+.q-tw .q-t.dots){display:flex;margin:0 0 10px}
+/* The customer name stays on one line. Only a very long name may use two */
+#q-out .q-t.fit td.n1,#q-out .q-t.fit td.n1 .q-link{white-space:nowrap}#q-out .q-t.fit td.w[data-l=Customer]{min-width:13em}
+.sm-ver{margin:6px 14px 2px;font-size:.8125rem;color:#a9bbcd}
+#q-new{position:fixed;z-index:98;left:50%;top:14px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;max-width:calc(100vw - 24px);padding:10px 12px 10px 18px;border-radius:10px;background:var(--ink);color:var(--panel);box-shadow:0 8px 24px rgb(0 0 0/.3)}#q-new button{min-height:40px;padding:0 16px;border:0;border-radius:8px;background:var(--btn);color:#fff;font:inherit;font-weight:600;cursor:pointer}

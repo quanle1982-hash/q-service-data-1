@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="q-version" content="1 Jan 2027, 00:59">
 <title>Q-Servicedata</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -120,6 +121,7 @@ label{display:block;font-size:.875rem;font-weight:500;margin:14px 0 6px}
       <div class="sm-me"><span class="av" id="av">?</span><span class="lb"><b id="whoName"></b><small id="whoRole"></small></span></div>
       <button type="button" class="sm-i hide" id="usersBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.5-4.200 3.500-6.500 7.500-6.500s7 2.300 7.500 6.500"/></svg><span class="lb">Users</span><span class="nbad hide"></span></button>
       <button type="button" class="sm-i" data-display><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="4.500" width="17" height="12" rx="2"/><path d="M12 16.500v4M8 20.500h8"/></svg><span class="lb">Display</span></button>
+      <p class="sm-ver" id="q-ver"></p>
       <button type="button" class="sm-i" id="outBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4.500H5.500a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1H10M15 8l4 4-4 4M19 12H9.500"/></svg><span class="lb">Sign out</span></button>
     </div></div><button type="button" class="sm-i" id="q-gear" data-tip="Settings" aria-label="Settings" aria-expanded="false" aria-controls="q-set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3.500v2.700M12 17.800v2.700M3.500 12h2.700M17.800 12h2.700M6 6l1.900 1.900M16.100 16.100 18 18M18 6l-1.900 1.900M7.900 16.100 6 18"/></svg><span class="lb">Settings</span><span class="nbad hide" id="q-gearn"></span><span class="sm-dn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.500 6 6 6-6"/></svg></span></button></div>
   </div></aside>
@@ -151,11 +153,23 @@ $('#heroBars').innerHTML=HB.map((h,i)=>`<b class="${i===HB.length-1?'hot':''}" s
 
 }
 </script>
-<link rel="stylesheet" href="projects.css?v=7546f17d">
+<link rel="stylesheet" href="projects.css?v=4c24517e">
 <link rel="stylesheet" href="report.css?v=4d275643">
 <script src="menu.js?v=a22205a9"></script>
 <script src="access.js?v=5d54ad76"></script>
 <script src="report.js?v=c21ab1a0"></script>
-<script src="projects.js?v=3dae81c3"></script>
+<script src="projects.js?v=eed9647a"></script>
+<script>
+/* Version: shown under Settings */
+(()=>{const v=document.querySelector('meta[name=q-version]').content,e=document.getElementById('q-ver');if(e)e.textContent='Version '+v;
+/* The browser may keep an old copy for some minutes. So the page asks GitHub for the newest version: a page that was just opened reloads by itself, and a page in use shows a button */
+let used=false,at=0;for(const t of['pointerdown','keydown'])addEventListener(t,()=>used=true,{capture:true,once:true});
+const look=async()=>{if(Date.now()-at<30000||document.getElementById('q-new'))return;at=Date.now();try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const n=(await r.text()).trim();if(!n||n===v)return;
+ const go=async()=>{try{await fetch(location.pathname,{cache:'reload'})}catch{}location.reload()};let tried='';try{tried=sessionStorage.getItem('q-up');sessionStorage.setItem('q-up',n)}catch{tried=n}
+ if(!used&&tried!==n)return go();
+ const b=document.createElement('div');b.id='q-new';b.setAttribute('role','status');b.innerHTML='<span>A new version is ready. Your saved data stays.</span><button type="button">Update now</button>';b.querySelector('button').onclick=go;document.body.append(b)}catch{}};
+look();addEventListener('visibilitychange',()=>document.hidden||look());setInterval(look,6e5);
+})();
+</script>
 </body>
 </html>
