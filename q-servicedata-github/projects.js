@@ -591,7 +591,7 @@ let fitF=0,fitW=0,fitAsk=true;const MINF=9.75;
 function fit(){const t=V.view==='home'?out.querySelector('#q-live .q-t'):out.querySelector('.q-tw>.q-t'),w=t?.parentElement;if(V.view!=='home')fitAsk=true;if(!t)return;if(innerWidth<=900){t.classList.remove('fit','dots');t.style.removeProperty('--tf');return}
  const base=parseFloat(getComputedStyle(document.documentElement).fontSize),free=w.clientWidth;if(!free)return;t.classList.add('fit');const set=f=>{t.style.setProperty('--tf',f+'px');t.classList.toggle('dots',f<14)};
  const seek=f=>{set(f);for(let i=0;i<5;i++){const need=t.scrollWidth;if(need<=free+1)break;const n=Math.floor(f*free/need*4)/4;f=Math.max(MINF,n<f?n:f-.25);set(f);if(f<=MINF)break}return f};
- let f=fitW===free&&fitF&&V.view==='home'?fitF:0;if(f){set(f);if(t.scrollWidth>free+1)f=0}if(!f){f=seek(base*1.15);if(f<14)f=seek(13.75)}
+ let f=fitW===free&&fitF&&V.view==='home'?fitF:0;if(f){set(f);if(t.scrollWidth>free+1)f=0}if(!f){f=seek(Math.max(14,base));if(f<14)f=seek(13.75)}
  /* Too small to read well: the side menu becomes a bar of icons once, when the page opens */
  if(f<12.5&&fitAsk&&V.view==='home'&&app.classList.contains('open')){fitAsk=false;fitF=0;self.QMenu?.collapse('fit');return}fitAsk=false;
  if(V.view==='home'){fitF=f;fitW=free}}

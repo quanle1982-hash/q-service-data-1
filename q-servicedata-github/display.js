@@ -7,8 +7,8 @@ const FONT=[['vietnam','Be Vietnam Pro','"Be Vietnam Pro"'],['inter','Inter','In
 const URLS={inter:'Inter+Tight:wght@500;600;700&family=Inter',poppins:'Poppins',montserrat:'Montserrat',open:'Open+Sans',nunito:'Nunito+Sans',vietnam:'Be+Vietnam+Pro',roboto:'Roboto',plex:'IBM+Plex+Sans',serif:'Source+Serif+4'};
 /* Microsoft fonts cannot be loaded from the web: they show only where Windows or Office has installed them */
 const LOCAL={aptos:'Aptos',segoe:'Segoe UI',calibri:'Calibri',arial:'Arial'},has=n=>{const x=document.createElement('canvas').getContext('2d'),w=f=>{x.font='72px '+f;return x.measureText('mmmQgili0189').width};return['monospace','serif'].some(f=>w(`"${n}",${f}`)!==w(f))};
-/* Automatic follows the screen width: 16 px on a phone or laptop, up to 19 px on a large monitor */
-const SIZE=[['auto','Automatic','clamp(100%,calc(81.25% + .2vw),118.75%)'],['s','Small','93.75%'],['m','Normal','100%'],['l','Large','112.5%'],['xl','Extra large','125%']];
+/* Automatic follows the screen width: 14 px on a phone or laptop, up to 16.5 px on a large monitor */
+const SIZE=[['auto','Automatic','clamp(87.5%,calc(71% + .18vw),103%)'],['s','Small','81.25%'],['m','Normal','87.5%'],['l','Large','100%'],['xl','Extra large','112.5%']];
 const MOVE=[['auto','Match device'],['on','On'],['off','Off']];
 const ALL={look:LOOK,font:FONT,size:SIZE,motion:MOVE},calm=matchMedia('(prefers-reduced-motion: reduce)');
 let s={...DEF};try{s={...DEF,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
