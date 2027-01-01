@@ -1296,6 +1296,7 @@ self.QData={
  /* Lets one person view and download the finished reports in Google Drive. Only the admin's window can do this */
  async unshare(email){if(!admin||!mcp)throw Error('The database is not connected.');await gd('unshare_file',{fileId:REPORTS,emailAddress:email})},
  async share(email){if(!admin||!mcp)throw Error('The database is not connected. Press Connect to database, then Share folder.');try{await gd('share_file',{fileId:REPORTS,emailAddress:email,role:'reader'})}catch(e){throw Error(e?.code==='tool_error'?'Google Drive did not allow this: '+(e.message||''):NEED[e?.code]||'Google Drive did not answer.')}},
+ admin:()=>!!admin,
  key:n=>ckey(n),
  list:()=>({customers:[...allCust().values()].map(c=>c.name).sort(coll0.compare),machines:[...projects.values()].flatMap(p=>p.machines.map(m=>({project:p.project,customer:p.customer,serial:m.serial,model:m.model||''})))}),
  /* Saves the pictures of a report next to it, in the same folder of Service issue. Pictures that are there already are left alone. Returns how many are missing */
