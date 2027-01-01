@@ -39,7 +39,7 @@ These values are not passwords. The rules from step 2 protect the data.
 
 ## Step 6. First start (admin)
 1. Open the link and sign in with the admin account.
-2. Settings > **Restore backup** > choose the data file.
+2. Settings > **Load data file** > choose the data file. A file from the Claude app only adds what is missing. A backup file replaces records with the same number.
 3. Click **Connect to database** at the bottom right. Google shows "Google hasn't verified this app", because this is your own app: Advanced > Go to the app > tick the Google Drive box > Continue.
 4. Google Drive box > **Change folder** > choose your folder. The scan starts by itself.
 
