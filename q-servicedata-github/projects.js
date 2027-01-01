@@ -83,7 +83,7 @@ function play(el,at){
  el.classList.add('enter');el.tm=setTimeout(()=>el.classList.remove('enter'),LAST-e);
  const ns=[...el.querySelectorAll('.q-kpis b')].filter(x=>/^\d+$/.test(x.textContent)).map(x=>[x,+x.textContent]);
  if(ns.length){const f=()=>{const k=Math.min(1,(Date.now()-at)/800),v=1-(1-k)**3;ns.forEach(([x,n])=>x.textContent=Math.round(n*v));if(k<1&&ns[0][0].isConnected)requestAnimationFrame(f)};requestAnimationFrame(f)}}
-addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.id==='q-ren'){e.stopPropagation();out.querySelector('[data-renx]')?.click()}},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.id==='q-bxn'){e.stopPropagation();out.querySelector('[data-bxrenx]')?.click()}if(e.key==='Escape'&&e.target.id==='q-ren'){e.stopPropagation();out.querySelector('[data-renx]')?.click()}},true);
 addEventListener('q-open',()=>{t0=Date.now();draw()});
 addEventListener('q-display',e=>{if(e.detail==='motion'||!e.detail){t0=Date.now();if(V.sn)b0=t0;if(!['form','cform','import','report'].includes(V.view))draw()}});
 /* The dark marker behind the open tab slides to the next one */
@@ -150,7 +150,7 @@ const allRows=()=>(projects.size?[...projects.values()]:[sample]).sort((a,b)=>a.
 const CFL=[['country','Country'],['location','Location'],['plant','Plant'],['model','Equipment model'],['war','Under warranty'],['size','Projects']];
 const fset=()=>V.view==='project'?V.pf:V.view==='chome'?V.cf:V.view==='docs'?V.df:V.flt,used=()=>(V.view==='chome'?CFL:FL).filter(([k])=>fset()[k]!=null),pass=([p,m])=>used().every(([k])=>fval(p,m||{},k)===fset()[k]);
 /* '' in a filter means the rows without data (NA) */
-function masterRows(){const q=clean(V.q);return allRows().filter(([p,m])=>(!q||clean(p.project).includes(q)||clean(p.customer).includes(q)||m&&inRow(m,q))&&pass([p,m]))}
+function masterRows(){const q=clean(V.q);return allRows().filter(([p,m])=>(!q||clean(p.project).includes(q)||clean(p.title).includes(q)||clean(p.customer).includes(q)||m&&inRow(m,q))&&pass([p,m]))}
 /* short=true: the filter stands in the toolbar, without a label above it */
 const fsel=(rows,k,l,short)=>{const c=new Map();for(const[p,m]of rows){const v=fval(p,m||{},k);c.set(v,(c.get(v)||0)+1)}const o=[...c].sort((a,b)=>!a[0]-!b[0]||a[0].localeCompare(b[0],undefined,{numeric:true}));return`${short?'':`<label>${l}`}<select id="q-f-${k}" data-flt="${k}"${short?` aria-label="${l}"`:''}><option value="*">${short?`${l}: all`:'All'}</option>${o.map(([v,n])=>`<option value="=${esc(v)}"${fset()[k]===v?' selected':''}>${v?esc(v):'NA'} (${n})</option>`).join('')}</select>${short?'':'</label>'}`};
 const filters=(rows,...skip)=>`<div class="q-flt" id="q-flt">${FL.filter(([k])=>!skip.includes(k)).map(([k,l])=>fsel(rows,k,l)).join('')}</div>`;
@@ -307,8 +307,30 @@ function chome(){
  else if(!all.size)body=`<section class="q-card"><h3>No customers saved yet</h3><p>Add a customer here. Customers also appear by themselves when you add or import a project with a customer name.</p><div class="q-row" style="margin-top:16px">${btn}${vs}</div></section>`;
  else body=top0('Customers',plural(all.size,'customer'),`${admin&&db?`<button type="button" class="q-btn${V.mg?' dark2':''}" data-mgon aria-pressed="${!!V.mg}">Merge customers</button>`:''}${btn}`)+frBar()+twinBar()+(V.mg?`<section class="q-card q-mgbar" id="q-mgbar">${mgBar()}</section>`:'')+`<section class="q-card q-tb"><div class="q-toolbar"><div class="q-ctl"><form data-f="cfind" role="search"><input type="search" id="q-search" value="${esc(V.q)}" placeholder="Search name, BP number, contact or project…" aria-label="Customer name, BP number, contact person, address or project number" autocomplete="off" spellcheck="false"></form>${csel(list,'country','Country',1)}${csel(list,'war','Under warranty',1)}<select id="q-sortcu" aria-label="Sort customers">${CSORT.map(([k,l])=>`<option value="${k}"${(V.sort.cu?.[0]||'name')===k?' selected':''}>Sort: ${l}</option>`).join('')}</select>${fbtn()}</div></div>${V.fopen?cfilters(list):''}<div id="q-live"><div class="q-count"><span role="status">${on?`${cs.length} of ${plural(all.size,'customer')}`:plural(all.size,'customer')}</span>${on?'<button type="button" class="q-link" data-clear>Clear search and filters</button>':''}</div>${cs.length?custList(cs,true):`<div class="q-empty"><p>${q&&!n?`Customer ${esc(q)} does not exist yet.`:'No matching records found.'}</p>${q&&!n?`<div class="q-row"><button type="button" class="q-btn red" data-newcust="${esc(q)}">Add this customer</button></div>`:''}</div>`}</div></section>`;
  return note()+body}
-const projTable=(c,only)=>{const pc=!only||new Set(only.map(r=>clean(r[1]?.plant))).size>1;const wl=(e,t)=>`<span class="q-wl">${show(e)}${t}</span>`,rows=[...(only?new Set(only.map(r=>r[0])):c.projects)].sort((a,b)=>a.project.localeCompare(b.project,undefined,{numeric:true})).flatMap(p=>(p.machines.length?[...only?only.filter(r=>r[0]===p&&r[1]).map(r=>r[1]):p.machines].sort((a,b)=>String(a.alias||'~').localeCompare(String(b.alias||'~'),undefined,{numeric:true})):[{}]).map(m=>`<tr>${lcell('Project number',`<button type="button" class="q-link" data-open="${p.key}">${esc(p.project)}</button>`,'nm')}${lcell('Machine alias',esc(m.alias))}${lcell('Serial number',m.serial?`<button type="button" class="q-link" data-pop="${esc(m.serial)}" data-pk="${p.key}">${esc(m.serial)}</button>`:'')}${lcell('Model',esc(m.model))}${pc?lcell('Plant',esc(m.plant||m.location)):''}${lcell('Part warranty',day(m.warranty)?wl(m.warranty,tag(m.warranty)):'')}${SVC.map(([,l,s,e])=>lcell(l,day(e in m?m[e]:'')?wl(m[e],ctag(m[s],m[e])):day(m[s])?ctag(m[s],m[e]):'')).join('')}</tr>`));
- return ltable('Projects and machines',['Project number','Machine alias','Serial number','Model',...(pc?['Plant']:[]),'Part warranty','Proact','Advantage Plus'],rows)};
+/* ---------- projects of a customer as boxes ----------
+   A box shows the project in short. Open it to see its equipment, documents and pictures. Everyone can give a box a name. */
+V.bxo=new Set();V.bxa=new Set();V.bxr='';
+const PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16 4.500a1.800 1.800 0 0 1 2.600 0l.900.900a1.800 1.800 0 0 1 0 2.600L8.500 19zM14 6.500l3.500 3.500"/></svg>';
+const boxFiles=p=>{const fs=docsOf(p.key).filter(f=>!['nameplate','logo'].includes(f.section)).sort((a,b)=>String(b.at).localeCompare(String(a.at)));return[fs.filter(f=>!isPic(f)),fs.filter(isPic)]};
+function boxIn(p,ms,docs,pics,id){const wl=(e,t)=>`<span class="q-wl">${show(e)}${t}</span>`,all=V.bxa.has(id),N=all?1e4:10,more=(n,w)=>n>10?`<button type="button" class="q-btn sm" data-bxall="${esc(id)}">${all?'Show fewer':`Show all ${n} ${w}`}</button>`:'';
+ const pc=new Set(ms.map(m=>clean(m.plant))).size>1,rows=[...ms].sort((a,b)=>String(a.alias||'~').localeCompare(String(b.alias||'~'),undefined,{numeric:true})).map(m=>`<tr>${lcell('Serial number',`<button type="button" class="q-link" data-pop="${esc(m.serial)}" data-pk="${p.key}">${esc(m.serial)}</button>`,'nm')}${lcell('Machine alias',esc(m.alias))}${lcell('Model',esc(m.model))}${pc?lcell('Plant',esc(m.plant||m.location)):''}${lcell('Part warranty',day(m.warranty)?wl(m.warranty,tag(m.warranty)):'')}${SVC.map(([,l,s,e])=>lcell(l,day(m[e])?wl(m[e],ctag(m[s],m[e])):day(m[s])?ctag(m[s],m[e]):'')).join('')}</tr>`);
+ return`<div class="q-bxin"><div><h4>Documents (${docs.length})</h4>${docs.length?docList(docs.slice(0,N))+more(docs.length,'documents'):'<p class="q-mute">No documents yet.</p>'}</div>
+ ${pics.length?`<div><h4>Pictures (${pics.length})</h4><div class="q-pics">${pics.slice(0,all?1e4:6).map(tile).join('')}</div>${docs.length<=10&&pics.length>6?`<button type="button" class="q-btn sm" data-bxall="${esc(id)}">${all?'Show fewer':`Show all ${pics.length} pictures`}</button>`:''}</div>`:''}
+ <div><h4>Equipment (${ms.length})</h4>${ms.length?ltable('Equipment of project '+esc(p.project),['Serial number','Machine alias','Model',...(pc?['Plant']:[]),'Part warranty','Proact','Advantage Plus'],rows):'<p class="q-mute">No equipment yet.</p>'}</div>
+ <div class="q-row"><button type="button" class="q-btn" data-open="${p.key}">Open project page</button></div></div>`}
+function projBoxes(c,only,at=''){const ps=[...(only?new Set(only.map(r=>r[0])):c.projects)].sort((a,b)=>a.project.localeCompare(b.project,undefined,{numeric:true}));
+ return`<ul class="q-bxs">${ps.map(p=>{const ms=only?only.filter(r=>r[0]===p&&r[1]).map(r=>r[1]):p.machines,id=p.key+'|'+at,on=V.bxo.has(id),[docs,pics]=boxFiles(p),n=count(ms),w=n.active+n.soon,md=[...new Set(ms.map(m=>String(m.model||'').trim()).filter(x=>x.length>1))],ren=V.bxr===id;
+  return`<li class="q-bx${on?' on':''}"><div class="q-bxh">${ren?`<form class="q-ren" data-f="bxren" novalidate><label class="q-sr" for="q-bxn">Name of project ${esc(p.project)}</label><input id="q-bxn" value="${esc(p.title)}" maxlength="80" placeholder="e.g. Line 3, 500 ml water" autocomplete="off"><span class="q-row"><button class="q-btn red sm">Save</button><button type="button" class="q-btn sm" data-bxrenx>Cancel</button></span><small id="q-bxerr" role="alert"></small></form>`
+   :`<button type="button" class="q-bxo" id="q-bx-${esc(id)}" data-bxo="${esc(id)}" aria-expanded="${on}"><b>${esc(p.title||'Project '+p.project)}</b>${p.title?`<small>Project ${esc(p.project)}</small>`:''}</button>${p.sample||!db?'':`<button type="button" class="q-pen" data-bxren="${esc(id)}" aria-label="Change the name of project ${esc(p.project)}" title="Change name">${PEN}</button>`}<i class="q-bxc" aria-hidden="true"></i>`}</div>
+  ${on?'':`<p title="${esc(md.join(', '))}">${md.length?esc(md.slice(0,2).join(', '))+(md.length>2?` and ${md.length-2} more`:''):ms.length?'Model not recorded':'No equipment yet'}</p>`}
+  <div class="q-bxt"><span><b>${ms.length}</b> equipment</span><span><b>${docs.length}</b> ${docs.length===1?'document':'documents'}</span>${pics.length?`<span><b>${pics.length}</b> ${pics.length===1?'picture':'pictures'}</span>`:''}${ms.length?bdg(w?`${w} under warranty`:'No warranty',w?'var(--ok)':'var(--mute)'):''}</div>${on?boxIn(p,ms,docs,pics,id):''}</li>`}).join('')}</ul>`}
+async function bxSave(){const id=V.bxr,k=id.split('|')[0],p=projects.get(k),i=$('q-bxn');if(!p||!i)return;const v=i.value.trim().replace(/\s+/g,' ').slice(0,80),bs=[...i.form.querySelectorAll('button')];if(v===p.title){V.bxr='';return bxBack(id)}bs.forEach(b=>b.disabled=true);
+ try{if(blocked())throw Error(blocked());await rush(()=>store('projects/'+k).update({title:v}));projects.set(k,{...projects.get(k),title:v});V.bxr='';bxBack(id);touch();toast(v?'Name saved.':'Name removed. The box shows the project number.')}catch(e){bs.forEach(b=>b.disabled=false);$('q-bxerr').textContent='Not saved. '+why(e)}}
+const bxBack=id=>{draw();$('q-bx-'+id)?.focus({preventScroll:true})};
+function bxClick(d){if('bxo'in d){const on=!V.bxo.has(d.bxo);on?V.bxo.add(d.bxo):V.bxo.delete(d.bxo);V.bxr='';bxBack(d.bxo);if(on){const p=project(d.bxo.split('|')[0]);if(admin&&p)previews(boxFiles(p)[1].slice(0,6));$('q-bx-'+d.bxo)?.closest('li').scrollIntoView({block:'nearest',behavior:moving()?'smooth':'auto'})}return true}
+ if('bxall'in d){V.bxa.has(d.bxall)?V.bxa.delete(d.bxall):V.bxa.add(d.bxall);draw();return true}
+ if('bxren'in d){V.bxr=d.bxren;draw();$('q-bxn')?.focus();$('q-bxn')?.select();return true}
+ if('bxrenx'in d){const id=V.bxr;V.bxr='';bxBack(id);return true}}
 /* ---------- plants of a customer ---------- */
 const pid=k=>'q-pl-'+(k||'none');
 function plantCards(c,pl){
@@ -316,7 +338,7 @@ function plantCards(c,pl){
  const card=x=>{const ms=x.rows.map(r=>r[1]).filter(Boolean),n=count(ms),bp=plantBp(x),f=(l,v)=>v?`<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`:'',who=[x.contact,x.phone,x.email].filter(Boolean).join(', ');
   return`<section class="q-card q-plant" id="${pid(x.key)}" tabindex="-1"><div class="q-row sp"><div><h3>${x.key?esc(x.name):'Plant not recorded'}</h3><p class="q-mute">${plural(projs(x),'project')}, ${ms.length} equipment${ms.length?`, ${n.active+n.soon} under warranty`:''}</p></div>${x.key?ed(x.key,'Edit plant'):''}</div>
   ${x.key?`<dl class="q-dl"><div><dt>Address</dt><dd>${x.address?esc(x.address):'<span class="q-mute">No address recorded</span>'}</dd></div><div><dt>BP number</dt><dd>${bp?esc(bp):'<span class="q-mute">NA</span>'}</dd></div>${f('Contact',who)}${f('Also called',x.also)}${f('Notes',x.notes)}</dl>`:'<p>These projects have no equipment yet, or their equipment has no plant name. Open a project to fill in the plant.</p>'}
-  ${x.rows.length?projTable(c,x.rows):'<p class="q-mute">No equipment is linked to this plant yet.</p>'}</section>`};
+  ${x.rows.length?projBoxes(c,x.rows,x.key||'-'):'<p class="q-mute">No equipment is linked to this plant yet.</p>'}</section>`};
  const all=[...pl,...pl.rest.rows.length?[pl.rest]:[]];
  return`<section class="q-card"><div class="q-row sp" style="margin-bottom:12px"><h3 style="margin:0">Plants (${pl.length})</h3><div class="q-row">${ed('+','Add plant')}${c.sample?'':'<button type="button" class="q-btn" data-newfor>Add project for this customer</button>'}</div></div><div class="q-pnav">${all.map(x=>`<button type="button" data-toplant="${esc(x.key)}"><b>${x.key?esc(x.name):'Plant not recorded'}</b><span>${eqs(x)} equipment${x.key&&!x.address?', no address':''}</span></button>`).join('')}</div></section>${all.map(card).join('')}`}
 function cdash(c){
@@ -326,7 +348,7 @@ function cdash(c){
  ${kpis([[c.projects.length,'Projects'],[ms.length,'Equipment'],[n.active+n.soon,'Under warranty'],[fs.length,'General documents']])}
  <div class="q-half"><section class="q-card"><h3>Overview</h3><dl class="q-dl">${row('BP number',bpOf(c))}${row(pl.length>1?'Head office address':'Address',c.address)}${row('Country',c.country)}${row('Phone',c.phone)}${row('Email',c.email)}${row('Website',c.website)}${row('Tax code',c.tax)}${c.aka?row('Also called',akaList(c).join(', ')):''}${row('Notes',c.notes)}</dl></section>
  <section class="q-card"><h3>Contact persons</h3>${c.contacts.length?`<ul class="q-list">${c.contacts.map(x=>`<li style="padding:12px 0"><b>${esc(x.name||'No name')}</b>${x.role?`<br>${esc(x.role)}`:''}${x.phone||x.email?`<br><span class="q-mute">${[x.phone,x.email].filter(Boolean).map(esc).join(', ')}</span>`:''}</li>`).join('')}</ul>`:'<p class="q-mute">No contact person recorded.</p>'}</section></div>
- ${many?plantCards(c,pl):`<section class="q-card"><div class="q-row sp" style="margin-bottom:10px"><h3 style="margin:0">Projects</h3>${c.sample?'':'<div class="q-row"><button type="button" class="q-btn" data-editplant="+">Add plant</button><button type="button" class="q-btn" data-newfor>Add project for this customer</button></div>'}</div>${c.projects.length?`${projTable(c)}`:'<p class="q-mute">No projects linked yet.</p>'}</section>`}
+ ${many?plantCards(c,pl):`<section class="q-card"><div class="q-row sp" style="margin-bottom:10px"><h3 style="margin:0">Projects</h3>${c.sample?'':'<div class="q-row"><button type="button" class="q-btn" data-editplant="+">Add plant</button><button type="button" class="q-btn" data-newfor>Add project for this customer</button></div>'}</div>${c.projects.length?projBoxes(c):'<p class="q-mute">No projects linked yet.</p>'}</section>`}
  ${ms.length?`<section class="q-card"><h3>Part warranty status, all projects</h3>${warrantyBars(n,ms.length)}</section>`:''}
  ${clib(c,pics)}
  ${docCard(c,fs)}
@@ -473,7 +495,7 @@ document.addEventListener('click',e=>{if(e.target.matches?.('input[type=file]'))
 document.addEventListener('focusin',e=>{if(e.target.matches?.('#q-out select,#q-pop select'))hold=Date.now()+15e3});
 for(const t of['change','cancel','focusout'])document.addEventListener(t,e=>{if(t==='focusout'?e.target.matches?.('select'):e.target.matches?.('input[type=file],select'))free()});
 let press=0;document.addEventListener('pointerdown',()=>{press=Date.now()},true);for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>setTimeout(()=>{press=0},60),true);
-const refresh=()=>{if(press&&Date.now()-press<1500){clearTimeout(late);late=setTimeout(()=>refresh(),250);return}if(hold>Date.now()){clearTimeout(late);late=setTimeout(()=>refresh(),hold-Date.now()+50);return}hold=0;if(scanning){if(Date.now()-drawn<15000)return;drawn=Date.now()}if(busy||['form','import','cform','report'].includes(V.view))return;const a=document.activeElement,s=a&&a.matches('#q-search,#q-ren,#q-dt,#q-dir,#q-sure,[data-m]')?[a.value,a.selectionStart,a.id]:null;draw();if(s){const i=$(s[2]);if(i){i.value=s[0];i.focus();i.setSelectionRange(s[1],s[1])}}};
+const refresh=()=>{if(press&&Date.now()-press<1500){clearTimeout(late);late=setTimeout(()=>refresh(),250);return}if(hold>Date.now()){clearTimeout(late);late=setTimeout(()=>refresh(),hold-Date.now()+50);return}hold=0;if(scanning){if(Date.now()-drawn<15000)return;drawn=Date.now()}if(busy||['form','import','cform','report'].includes(V.view)||V.bxr&&$('q-bxn'))return;const a=document.activeElement,s=a&&a.matches('#q-search,#q-ren,#q-dt,#q-dir,#q-sure,[data-m]')?[a.value,a.selectionStart,a.id]:null;draw();if(s){const i=$(s[2]);if(i){i.value=s[0];i.focus();i.setSelectionRange(s[1],s[1])}}};
 
 /* ---------- actions ---------- */
 function hfind(q,k){if(!q)return $('q-m-'+k).focus();if(V.sn){V.sn=null;box.close()}V.m={[k]:q};setM();if(k==='s'&&ready&&q){const x=lookup(q,'s'),p=x.show[0],m=p?.machines.find(m=>clean(m.serial)===x.c)||(p&&p.machines.filter(m=>clean(m.serial).includes(x.c)).length===1?p.machines.find(m=>clean(m.serial).includes(x.c)):null);if(m){go('main',{q:'',hk:k});openPop(p.key,m.serial);return QMenu.collapse('pop')}}go('main',{q,hk:k});QMenu.collapse('res')}
@@ -502,7 +524,7 @@ const addFile=async row=>{if(admin)return db.collection('files').add(row);const 
 /* Adds without replacing: a value that is already there stays */
 function fillIn(now,d,kind){
  if(kind==='projects'){const o=now||{machines:{}},m={};for(const[k,x]of Object.entries(d.machines||{})){if(!x||x.removed||!clean(x.serial)||clean(x.serial)!==k)continue;const cur=o.machines?.[k],n={};for(const[f]of F)if(x[f]&&(!cur||cur.removed||!cur[f]))n[f]=String(x[f]).slice(0,200);if(!cur||cur.removed)n.removed=false;if(Object.keys(n).length)m[k]=n}
-  return{...(now?{}:{project:String(d.project||'').slice(0,60),customer:'',created:ahead(0)}),...(d.customer&&!o.customer?{customer:String(d.customer).slice(0,120)}:{}),machines:m}}
+  return{...(typeof d.title==='string'?{title:d.title.trim().slice(0,80)}:{}),...(now?{}:{project:String(d.project||'').slice(0,60),customer:'',created:ahead(0)}),...(d.customer&&!o.customer?{customer:String(d.customer).slice(0,120)}:{}),machines:m}}
  const o=now||{},n={};for(const k of CF)if(d[k]&&!o[k])n[k]=String(d[k]).slice(0,1000);const have=new Set((o.contacts||[]).map(x=>JSON.stringify(KF.map(k=>T(x[k])))));const add=(Array.isArray(d.contacts)?d.contacts:[]).slice(0,60).map(x=>Object.fromEntries(KF.map(k=>[k,String(x?.[k]||'').slice(0,120)]))).filter(x=>KF.some(k=>x[k])&&!have.has(JSON.stringify(KF.map(k=>T(x[k])))));if(add.length)n.contacts=[...(o.contacts||[]),...add];
  {const l=plantRows(o.plants),was=JSON.stringify(l);for(const x of plantRows(d.plants)){const h=l.find(y=>clean(y.name)===clean(x.name));if(!h)l.push(x);else for(const k of PF)if(x[k]&&!h[k])h[k]=x[k]}if(JSON.stringify(l)!==was)n.plants=l.slice(0,40)}return n}
 const safeFile=d=>({project:String(d.project||'').slice(0,60),customer:String(d.customer||'').slice(0,130),serial:String(d.serial||'').slice(0,100),section:DSEC.some(([k])=>k===d.section)?d.section:'other',name:String(d.name||'File').slice(0,200),asset:/^[\w-]{1,100}$/.test(d.asset||'')?d.asset:'',...(/^r[a-z0-9]{5,24}$/.test(d.rep||'')?{rep:d.rep}:{}),at:/^\d{4}-\d\d-\d\d$/.test(d.at||'')?d.at:ahead(0),ts:+d.ts||0});
@@ -516,7 +538,7 @@ async function dropOld(){let kept=0;for(const f of oldReports(files)){if(tried.h
 async function prune(){clearTimeout(pruneT);if(!admin||pruning||!oldReports(files).some(f=>!tried.has(f.id)))return;if(busy||scanning||syncing||!cfgReady||!fready){pruneT=setTimeout(prune,5000);return}pruning=true;const n=files.length;try{await dropOld()}finally{pruning=false}if(files.length<n){touch();refresh()}}
 function rebuild(){const P=new Map(base.p),C=new Map(base.c),X=[...(scanning?files:base.f)];
  for(const it of pend){const[,kind,k]=PATH.exec(it.path)||[];if(!kind)continue;if(kind==='files'){if(!X.some(f=>f.id===k))X.push({...safeFile(it.data),id:k,by:me})}
-  else if(kind==='projects'){const o=P.get(k),n=fillIn(o&&{customer:o.customer,machines:o.raw},it.data,kind),m={...(o?.raw||{})};for(const s in n.machines)m[s]={...(m[s]||{}),...n.machines[s]};P.set(k,shape(k,{project:o?.project||n.project,customer:n.customer||o?.customer||'',machines:m}))}
+  else if(kind==='projects'){const o=P.get(k),n=fillIn(o&&{customer:o.customer,machines:o.raw},it.data,kind),m={...(o?.raw||{})};for(const s in n.machines)m[s]={...(m[s]||{}),...n.machines[s]};P.set(k,shape(k,{title:n.title??o?.title??'',project:o?.project||n.project,customer:n.customer||o?.customer||'',machines:m}))}
   else{const o=C.get(k);C.set(k,cshape(k,{...(o||{}),...fillIn(o,it.data,kind)}))}}
  projects=P;customers=C;const old=admin?[]:oldReports(X);files=old.length?X.filter(f=>!old.includes(f)):X}
 /* The admin's window: checks what approved people added and moves it into the shared data */
@@ -556,7 +578,8 @@ async function save(){
   const old=projects.get(key),m={...(old?.raw||{}),...machines};projects.set(key,shape(key,{project:old?.project||name,customer,machines:m}));
   busy=false;{const old=new Set(f.rows.filter(x=>x.old).map(x=>clean(x.serial)));makeFor(key,rows.filter(x=>!old.has(clean(x.serial))).map(x=>x.serial.trim()))}touch();form=null;go('project',{key,serial:'',note:f.edit?'Changes saved.':'Project saved. You can upload its documents in the Documents tab.'})}
  catch(e){busy=false;if($('q-err')){b.disabled=false;b.textContent='Save project';err('Not saved. '+why(e))}}}
-const shape=(key,d)=>({key,project:String(d.project||key),customer:String(d.customer||''),raw:d.machines||{},machines:Object.values(d.machines||{}).filter(m=>m&&!m.removed&&m.serial)});
+/* title is the name people give a project box. A local change that does not know it keeps it */
+const shape=(key,d)=>({key,title:String(d.title??projects.get(key)?.title??''),project:String(d.project||key),customer:String(d.customer||''),raw:d.machines||{},machines:Object.values(d.machines||{}).filter(m=>m&&!m.removed&&m.serial)});
 /* Small preview so the page can show the picture; the full picture is in Google Drive */
 async function preview(blob){try{const b=await createImageBitmap(blob),k=Math.min(1,1000/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(b.width*k));c.height=Math.max(1,Math.round(b.height*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);const j=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.8));return j&&assets?(await assets.upload(j)).id:''}catch{return''}}
 const wantsPreview=(name,type,section)=>/^image\//.test(type||'')||section==='picture'&&!/\.(pdf|docx?|xlsx?)$/i.test(name);
@@ -631,12 +654,12 @@ async function runImport(){
  catch(e){busy=false;go('import');$('q-err').textContent=`Stopped after ${plural(n,'project')}. ${why(e)} Press Import to continue with the rest.`}}
 
 /* ---------- events ---------- */
-out.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.f;f==='save'?save():f==='csave'?csave():f==='ren'?renSave():f==='hfind'?hfind(e.target.querySelector('input').value.trim(),e.target.dataset.kind):({find,cfind,dfind})[f]?.(e.target.querySelector('input').value.trim())});
+out.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.f;f==='save'?save():f==='csave'?csave():f==='ren'?renSave():f==='bxren'?bxSave():f==='hfind'?hfind(e.target.querySelector('input').value.trim(),e.target.dataset.kind):({find,cfind,dfind})[f]?.(e.target.querySelector('input').value.trim())});
 out.addEventListener('input',e=>{const t=e.target;if(t.dataset.c)cform[t.dataset.c]=t.value;else if(t.dataset.pfk)cform.plants[t.dataset.pi][t.dataset.pfk]=t.value;else if(t.dataset.ck)cform.contacts[t.dataset.ci][t.dataset.ck]=t.value;else if(t.dataset.k)form.rows[t.dataset.i][t.dataset.k]=t.value;else if(t.id==='q-project')form.project=t.value;else if(t.id==='q-customer')form.customer=t.value;else if(t.id==='q-search')V.q=t.value;else if(t.id==='q-dt')V.dt=t.value;else if(t.id==='q-ren')V.renv=t.value;else if(t.id==='q-dir')V.dir=t.value;else if(t.dataset.m)V.m[t.dataset.m]=t.value});
 out.addEventListener('change',e=>{const t=e.target;if(t.id==='q-into')V.into=t.value;else if(t.id==='q-mgkeep'){V.mg.into=t.value;mgPaint()}else if(t.dataset.mgk){const k=t.dataset.mgk;V.mg.keys=t.checked?[...new Set([...V.mg.keys,k])]:V.mg.keys.filter(x=>x!==k);mgPaint()}});
 out.addEventListener('change',e=>{const t=e.target,k=t.dataset.pick||t.dataset.pickall;if(!k)return;const s=V.sel[k];if(t.dataset.pick)t.checked?s.add(t.value):s.delete(t.value);else out.querySelectorAll(`[data-pick=${k}]`).forEach(x=>t.checked?s.add(x.value):s.delete(x.value));V.askdel=false;paintSel(k)});
 out.addEventListener('change',e=>{const t=e.target;if(t.id==='q-sortcu'){V.sort.cu=[t.value,!['projects','eq','war'].includes(t.value)];V.rows=0;live()}else if(t.id==='q-sec')V[V.view==='customer'?'csec':'sec']=t.value;else if(t.id==='q-serial')V.serial=t.value;else if(t.id==='q-upload')upload(t.files);else if(t.dataset.cup)upload(t.files,null,t.dataset.cup);else if(t.id==='q-ctry')setCountry(t.value);else if(t.id==='q-import'&&t.files[0])readList(t.files[0]);else if(t.dataset.flt){const k=t.dataset.flt;if(t.value==='*')delete fset()[k];else fset()[k]=t.value.slice(1);V.rows=0;const id=t.id;glide(draw);$(id)?.focus()}else if(t.id==='q-over'){imp.over=t.checked;draw();$('q-over')?.focus()}else if(t.dataset.map){imp.map[t.dataset.map]=+t.value;const id=t.id;draw();$(id).focus()}});
-const onClick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,p=project(V.key);
+const onClick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,p=project(V.key);if(bxClick(d))return;
  if('goto'in d){V.flt=d.goto==='soon'?{wstatus:ST.soon[0]}:{};V.sort.eq=d.goto==='war'?['warranty',false]:null;V.q='';mem.projects&&(mem.projects.q='');return go('home')}if('popx'in d)return box.close();if('pop'in d)return openPop(d.pk,d.pop);if('svc'in d){V.svc=true;pop();$('q-v-pstart')?.focus();return}if('svcx'in d)return svcDone();if('all'in d){V.sall=V.sall==='x'?'':'x';return pop()}if(box.contains(b)&&('cust'in d||'open'in d||'pdocs'in d)){V.sn=null;box.close()}
  if(!admin&&['bulk','bulkgo','delfile','delproject','delcust','mergecust','askclear','wipe','gonedel'].some(k=>k in d)){say(ONLY,true);return draw()}
  if('open'in d){const q=clean(V.q),m='serialQ'in d&&q?project(d.open)?.machines.filter(m=>clean(m.serial).includes(q)):[];go('project',{key:d.open,serial:'',hit:m?.length===1?clean(m[0].serial):''})}
@@ -827,15 +850,17 @@ async function writeList(){
 const hash=x=>{const t=JSON.stringify(x);let a=5381,b=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=a*33^c;b=b*31^c}return(a>>>0).toString(36)+(b>>>0).toString(36)+t.length};
 const sorted=(rows,k)=>[...rows].sort((a,b)=>T(k(a)).localeCompare(T(k(b))));
 const normEq=rows=>hash(sorted(rows,x=>clean(x.serial)+'|'+clean(x.project)).map(x=>EK.map(k=>T(x[k])))),normCust=rows=>hash(sorted(rows,x=>ckey(x.name)).map(x=>[...CF.map(k=>T(x[k])),x.contacts.map(c=>KF.map(k=>T(c[k]))),plantRows(x.plants).map(c=>PF.map(k=>c[k]))]));
-const signature=()=>hash([normEq(appEq()),normCust(appCust()),appEq().map(x=>status(x.warranty))]);
+const appTi=()=>[...projects.values()].filter(p=>p.title).map(p=>[p.project,p.title]).sort((a,b)=>coll.compare(a[0],b[0]));
+const signature=()=>hash([normEq(appEq()),normCust(appCust()),...(appTi().length?[appTi()]:[]),appEq().map(x=>status(x.warranty))]);
 function workbook(docs){
  const wb=XLSX.utils.book_new(),add=(n,rows,w)=>{const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=w.map(wch=>({wch}));XLSX.utils.book_append_sheet(wb,ws,n)},eq=appEq(),cu=appCust();
  add('Equipment',[[...EK.map(k=>EH[k]),'Warranty status'],...eq.map(x=>[...EK.map(k=>x[k]),x.serial?ST[status(x.warranty)][0]:''])],[15,15,16,16,12,28,18,18,14,19,19,15,14,12,14,14,21,22,24]);
  add('Customers',[[...CF.map(k=>CH[k]),'Projects'],...cu.map(c=>[...CF.map(k=>c[k]),(allCust().get(ckey(c.name))?.projects||[]).map(p=>p.project).join(', ')])],[28,16,40,18,18,28,28,16,34,30,40]);
  add('Contacts',[['Customer',...KF.map(k=>KH[k])],...cu.flatMap(c=>c.contacts.map(x=>[c.name,...KF.map(k=>x[k])]))],[28,24,20,18,28]);
  add('Plants',[['Customer',...PF.map(k=>PH[k])],...cu.flatMap(c=>c.plants.map(x=>[c.name,...PF.map(k=>x[k])]))],[28,20,24,16,60,24,18,28,40]);
+ if(appTi().length)add('Project names',[['Project number','Box name'],...appTi()],[18,50]);
  if(docs)add('Documents',[DH,...appDocs()],DW);
- const base=JSON.stringify({eq,cu}),parts=[];for(let i=0;i<base.length;i+=30000)parts.push([base.slice(i,i+30000)]);
+ const base=JSON.stringify({eq,cu,ti:appTi()}),parts=[];for(let i=0;i<base.length;i+=30000)parts.push([base.slice(i,i+30000)]);
  add('_sync',parts,[10]);wb.Workbook={Sheets:wb.SheetNames.map(n=>({name:n,Hidden:n==='_sync'?2:0}))};
  return new Uint8Array(XLSX.write(wb,XO))}
 /* Reads a master file that was edited by hand */
@@ -848,7 +873,8 @@ function readMaster(data){
   const pt=tab('Plants');if(pt&&pt.head.includes('customer')&&pt.head.includes('plant')){const by=new Map(cu.map(x=>[ckey(x.name),x]));for(const x of cu)x.plants=[];for(const x of pickRows(pt,{cust:'Customer',...PH}).rows){const o=by.get(ckey(x.cust));if(o)o.plants.push(...plantRows([x]))}}
   if(k&&k.head.includes('customer')){for(const x of cu)x.contacts=[];const by=new Map(cu.map(x=>[ckey(x.name),x]));for(const x of pickRows(k,{cust:'Customer',...KH}).rows){const o=by.get(ckey(x.cust)),n=Object.fromEntries(KF.map(f=>[f,T(x[f])]));if(o&&KF.some(f=>n[f]))o.contacts.push(n)}}}
  let base=null;try{const b=XLSX.utils.sheet_to_json(wb.Sheets._sync,{header:1,raw:true});base=JSON.parse(b.map(r=>r[0]).join(''))}catch{}
- return{eq,cu,base,bad}}
+ const t=tab('Project names'),ti=t?t.rows.map(x=>[T(x[0]),T(x[1]).slice(0,80)]).filter(x=>x[0]&&x[1]):[];
+ return{eq,cu,base,bad,ti}}
 async function download(){
  if(!ready||!projects.size&&!customers.size)return lapSay('There is no data to download yet.');
  const d=await Promise.resolve(self.claude?.use?.('downloads')).catch(()=>null);if(!d)return lapSay('Downloads are not available here.',true);
@@ -871,6 +897,7 @@ async function pull(m){
   if(!moved&&v.customer&&v.customer!==T(b?b.customer:'')&&v.customer!==p.customer){slot(p.key,p.project).customer=v.customer;res.n++}}
  if(base)for(const[sk,b]of base)if(!seen.has(sk)&&own.has(sk))res.gone.push({key:sk,serial:b.serial});
  for(const[k,g]of up){const ref=db.doc('projects/'+k);if(projects.has(k))await put(()=>ref.update({machines:g.machines,...(g.customer!=null?{customer:g.customer}:{})}));else await put(()=>ref.set({project:g.project,customer:g.customer||'',machines:g.machines,created:ahead(0)}));mergeLocal(k,g)}
+ {const bt=new Map((m.base?.ti||[]).map(x=>[clean(x[0]),x[1]]));for(const[n,v]of m.ti||[]){const k=clean(n),p=projects.get(k);if(!p||p.title===v||bt.get(k)===v)continue;await put(()=>db.doc('projects/'+k).update({title:v}));projects.set(k,{...p,title:v});res.n++}}
  if(m.cu){const bc=new Map((m.base?.cu||[]).map(x=>[ckey(x.name),x]));for(const v of m.cu){const k=ckey(v.name),b=bc.get(k),a=allCust().get(k);if(!k||b&&!a)continue;const d=cshape(k,a||{name:v.name});let ch=false;
    for(const f of CF)if(f!=='name'&&v[f]!==undefined&&(b?v[f]!==T(b[f]):v[f])&&v[f]!==T(d[f])){d[f]=v[f];ch=true}
    if(v.contacts&&JSON.stringify(v.contacts)!==JSON.stringify(b?.contacts||[])&&JSON.stringify(v.contacts)!==JSON.stringify(d.contacts)){d.contacts=v.contacts;ch=true}
@@ -890,8 +917,8 @@ async function fromClaude(force){
  const ref=db.doc('settings/claude'),was=await ref.get(),old=was.exists?was.data():null;if(old&&(old.id===f.id&&old.stamp===f.modifiedTime||old.stamp>f.modifiedTime))return 0;
  const m=readMaster(blobOf(await mcp.callTool(GD,'download_file_content',{fileId:f.id})));if(!m.eq.length)return 0;
  toast('Updating from the Claude app. Please keep this page open.');
- const row=x=>EK.map(k=>T(x[k])),now={id:f.id,stamp:f.modifiedTime,eq:JSON.stringify(m.eq.map(row)),cu:JSON.stringify(m.cu||[])};
- m.base=old?{eq:JSON.parse(old.eq).map(r=>Object.fromEntries(EK.map((k,i)=>[k,r[i]]))),cu:JSON.parse(old.cu)}:null;
+ const row=x=>EK.map(k=>T(x[k])),now={id:f.id,stamp:f.modifiedTime,eq:JSON.stringify(m.eq.map(row)),cu:JSON.stringify(m.cu||[]),ti:JSON.stringify(m.ti||[])};
+ m.base=old?{eq:JSON.parse(old.eq).map(r=>Object.fromEntries(EK.map((k,i)=>[k,r[i]]))),cu:JSON.parse(old.cu),ti:JSON.parse(old.ti||'[]')}:null;
  if(!old){const docs={};for(const c of['projects','customers'])for(const x of(await db.collection(c).get()).docs)docs[c+'/'+x.id]=x.data();
   const b=await sendFile(`Q-Servicedata Master website backup ${ahead(0)}.json`,await rootId(),'application/json',new Blob([JSON.stringify({app:'q-servicedata',version:1,docs,files:{}})],{type:'application/json'}));if(!b.id)throw Error('The safety backup could not be saved.')}
  /* New customers first, so that the old names here can be merged into them */
