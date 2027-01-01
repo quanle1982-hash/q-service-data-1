@@ -58,5 +58,6 @@ These values are not passwords. The rules from step 2 protect the data.
 ## Good to know
 - The Google Drive connection lasts about one hour. Click **Connect to database** again when the button shows. The rest of the app keeps working.
 - The free Firebase plan allows 50,000 reads and 20,000 writes a day.
+- Data from the Claude app comes by itself: when the admin has the website open and connected, it reads the Claude app's master file in the same Google Drive folder, every 5 minutes at most. Values typed here stay until the same value is changed in the Claude app. Deletions are not copied. A backup is saved in the folder before the first time.
 - Use Settings > **Back up data** often. Logos and picture previews are not in the backup.
 - To change the admin, change the email in `config.js` **and** in `firestore.rules`, then publish the rules again.
