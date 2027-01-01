@@ -180,12 +180,14 @@ const review=()=>{const ps=parts(),ok=ps.every(done1),own=btn('skip','Skip the c
  <div class="q-row rp-foot">${btn('step','Back to my notes','',' data-n="1"')}</div>`};
 /* The finished PDF is saved by itself: in Documents and in the Service report folder in Google Drive */
 const FOLDER='https://drive.google.com/drive/folders/1noxd_oSyR4OKq6Hs6Nvil4hV7F-RXR1c';let doc={k:'wait',t:''};
-const docState=()=>doc.k==='bad'?`<b>Not saved.</b> <span>${esc(doc.t)}</span> ${btn('docs','Try again')}`:doc.k==='ok'?`<span>${esc(doc.t)}</span>`:`<span>${doc.k==='busy'?'Saving the report…':'The report is saved when it is ready.'}</span>`;
+const docState=()=>doc.k==='bad'?`<b>${/^The report is saved/.test(doc.t)?'Almost done.':'Not saved.'}</b> <span>${esc(doc.t)}</span> ${btn('docs','Try again')}`:doc.k==='ok'?`<span>${esc(doc.t)}</span>`:`<span>${doc.k==='busy'?'Saving the report…':'The report is saved when it is ready.'}</span>`;
 const setDoc=(k,t='')=>{doc={k,t};const e=$('rp-doc');if(e){e.innerHTML=docState();e.classList.toggle('bad',k==='bad')}};
 const sigOf=r=>{const t=JSON.stringify({...r,at:0,checks:0,saved:0});let h=5381;for(let i=0;i<t.length;i++)h=h*33+t.charCodeAt(i)>>>0;return h.toString(36)+t.length};
-async function keep(){const r=cur,now=made,sig=sigOf(r);if(!now||doc.k==='busy')return;if(r.saved?.sig===sig)return setDoc('ok',r.saved.text);setDoc('busy');
- try{const f=now.blob.size<=MAX?now.blob:now.small??=await compact(now),text=await self.QData.save(new File([f],fileName(r)+'.pdf',{type:'application/pdf'}),{project:r.project,serial:r.serial,customer:r.customer,rep:r.id})+(f===now.blob?'':` Its photos were made lighter so that it fits (${kb(f.size)}). Download PDF gives you the full quality.`);r.saved={sig,text};if(cur===r){clearTimeout(timer);timer=setTimeout(flush,300)}
-  if(cur===r&&made!==now&&made){doc={k:'wait',t:''};return keep()}setDoc('ok',text)}
+const picsOf=r=>r.days.flatMap((d,i)=>d.photos.map((p,j)=>({p,pid:String(p.asset||`${p.size}x${p.w}x${p.h}`),name:`Day ${i+1} picture ${j+1}${W(p.cap).trim()?' - '+W(p.cap).trim().replace(/\s+/g,' ').slice(0,60):''}`,blob:()=>blobOf(p)})));
+async function keep(){const r=cur,now=made,sig=sigOf(r);if(!now||doc.k==='busy')return;const pics=picsOf(r),to={project:r.project,serial:r.serial,customer:r.customer,rep:r.id,date:r.start||r.days[0]?.date||'',title:W(r.purpose).split('\n')[0].replace(/^[\s•*-]+/,'').trim(),pics:pics.map(x=>x.pid)};if(r.saved?.sig===sig&&r.saved.done)return setDoc('ok',r.saved.text);setDoc('busy');
+ try{let text=r.saved?.sig===sig&&r.saved.done!=null?r.saved.text:'';if(!text){const f=now.blob.size<=MAX?now.blob:now.small??=await compact(now);text=await self.QData.save(new File([f],fileName(r)+'.pdf',{type:'application/pdf'}),to)+(f===now.blob?'':` Its photos were made lighter so that it fits (${kb(f.size)}). Download PDF gives you the full quality.`);r.saved={sig,text}}
+  const miss=await self.QData.savePics(pics,to,t=>{const e=$('rp-doc')?.querySelector('span');if(e&&doc.k==='busy')e.textContent=t});r.saved.done=!miss;if(cur===r){clearTimeout(timer);timer=setTimeout(flush,300)}
+  if(cur===r&&made!==now&&made){doc={k:'wait',t:''};return keep()}if(miss)setDoc('bad',`The report is saved, but ${miss} picture${miss>1?'s':''} could not be saved in the folder.`);else setDoc('ok',text)}
  catch(e){setDoc('bad',e?.message||'Please try again.')}}
 const report=()=>`<div class="q-row rp-foot">${btn('step','Back to the wording','',' data-n="2"')}</div><div id="rp-doc" class="q-msg rp-doc${doc.k==='bad'?' bad':''}" role="status">${docState()}</div><p class="q-mute">To change this report later, open it from My reports. When you create it again, the new PDF replaces the old one.</p><p class="q-mute" id="rp-gen" role="status">${made?'':'Creating the report…'}</p><div id="rp-pages"></div>`;
 const mine=()=>`<header class="q-top"><div><h1>Generate service report</h1><p>${list?.length?`${list.length} saved report${list.length>1?'s':''}. Only you can see your drafts.`:''}</p></div><div class="q-row">${btn('new','New report','red')}</div></header><p id="rp-msg" class="q-msg${bad?' bad':''}${msg?'':' hide'}" role="status">${esc(msg)}</p>
@@ -315,6 +317,8 @@ self.QReport={
  /* For the browser's Back button: where the person is in this tab, and going there again. false = not now */
  place:()=>cur?{id:cur.id,step}:{id:'',step:0},
  async goTo(w){if(adding){say('The pictures are still being prepared. Please wait a moment.');return false}halt();if((cur?.id||'')!==w.id){const o=w.id&&list?.find(x=>x.id===w.id);await leave();cur=(w.id&&list?.find(x=>x.id===w.id))||o||null}else ctl?.abort();if(cur){step=w.step===3&&!ready()?2:w.step||1;if(step!==2)errs={}}say('');status('');paint();return true},
+ /* Starts a new report for one serial number or project */
+ async begin(d){if(adding)return say('The pictures are still being prepared. Please wait a moment.');await leave();cur=fresh();Object.assign(cur,d);status('');paint();scrollTo(0,0)},
  state:()=>cur&&filled(cur)?{cur:JSON.parse(JSON.stringify(cur,(k,v)=>k==='tmp'?undefined:v)),step}:null,
  restore(d){if(d?.cur){cur=d.cur;step=d.step===3?2:d.step||1;touch()}}};
 })();
