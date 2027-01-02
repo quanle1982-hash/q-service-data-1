@@ -775,7 +775,7 @@ async function readList(f){
 const cellOf=(row,k)=>imp.map[k]>=0?row[imp.map[k]]:null,textOf=(row,k)=>String(cellOf(row,k)??'').replace(/\s*\(https?:\/\/[^)]*\)/g,'').replace(/\s+/g,' ').trim();
 /* True when the project column only counts the rows: 1, 2, 3 */
 function rowNumbers(){const v=imp.rows.map(r=>textOf(r,'project')).filter(Boolean);return imp.map.project>=0&&v.length>3&&new Set(v).size===v.length&&v.every(x=>/^\d+$/.test(x)&&+x<=imp.rows.length+5)}
-const DKEYS=['delivery','labor','warranty','pstart','pend','astart','aend'],REST=['alias','model','bp','location','plant','weight','cycle','resin'];
+const DATES=['delivery','labor','warranty','pstart','pend','astart','aend'],REST=['alias','model','bp','location','plant','weight','cycle','resin'];
 function plan(){
  const groups=new Map(),ups=new Map(),seen=new Set(),r={groups,ups,machines:0,upd:0,same:0,diff:0,dup:0,blank:0,conf:0,badDate:0,rowNo:rowNumbers()};
  const own=new Map([...projects.values()].flatMap(p=>p.machines.map(m=>[clean(m.serial),[p,m]])));
