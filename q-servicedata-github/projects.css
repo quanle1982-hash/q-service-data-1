@@ -474,3 +474,4 @@ details.shut>summary>.q-ch{transform:rotate(45deg)!important}
 /* with a nameplate picture: the three values are under each other, beside the picture */
 @media(min-width:821px){:is(#q-out,#q-pop) .q-pls:has(>.q-plate img){grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);grid-template-rows:repeat(3,minmax(104px,1fr))}#q-pop .q-pls:has(>.q-plate img) .q-plate{grid-column:2;grid-row:1/4}#q-pop .q-pls:has(>.q-plate img) .q-fact:not(.q-plate) .q-bxo{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.4fr);justify-items:start;justify-content:stretch;gap:24px;padding:14px 28px}#q-pop .q-pls:has(>.q-plate img) .q-fact:not(.q-plate) .q-bxo small{grid-column:2;grid-row:1}#q-pop .q-pls:has(>.q-plate img) .q-fact:not(.q-plate) .q-bxo b{grid-column:3;grid-row:1;text-align:left}}
 :is(#q-out,#q-pop) .q-sbn .q-war b{font-size:2rem;line-height:1.1}
+#tr-live:empty{display:none}#tr-live,#tr-first{display:grid;gap:18px}
